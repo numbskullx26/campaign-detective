@@ -1,0 +1,1 @@
+"""Campaign Detective backend package."""
