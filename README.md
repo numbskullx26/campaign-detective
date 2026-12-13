@@ -96,3 +96,7 @@ The main screen now loads real seeded data from the local API and uses Recharts
 for daily trends. Select a campaign and two inclusive date ranges, or click
 **Load demo** to restore the known landing-page scenario. See [DEMO.md](DEMO.md)
 for exact expected totals, API examples, and the regression test command.
+
+Campaign notes are modeled in `backend/models.py` and seeded/retrieved in
+`backend/notes.py`. See [NOTES.md](NOTES.md) for the schema, realistic event
+fixtures, source-reference behavior, and the complete backend test command.

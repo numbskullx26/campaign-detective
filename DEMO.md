@@ -47,7 +47,7 @@ and ROAS 8×.
 
 `GET /api/metrics?campaign_id=meadow-launch&start_date=2026-11-01&end_date=2026-11-15`
 returns filters, `days_with_data`, `totals`, `kpis`, underlying `daily` rows
-(including daily KPIs), and relevant `notes`. All three filters are required.
+(including daily KPIs), and campaign/date-matched candidate `notes`. All three filters are required.
 Unknown campaigns return 404; invalid/missing dates or reversed ranges return 422.
 Periods outside the seed return zero totals, an empty daily array and null KPIs.
 Partial periods aggregate only available rows; `days_with_data` reports coverage.
@@ -65,3 +65,9 @@ Run the API regression checks from the repository root:
 backend/.venv/bin/python -m pip install -r backend/requirements-dev.txt
 backend/.venv/bin/python -m unittest backend.test_metrics -v
 ```
+
+Notes now use a structured collection rather than a single release constant.
+The baseline includes two notes (staged creative and budget ceiling); comparison
+includes three (release, dashboard incident, unlaunched promotion). Numerical
+totals above are unchanged. See [NOTES.md](NOTES.md) for the note schema, fixture
+expectations, and the command to run all note and metrics tests.

@@ -19,3 +19,12 @@ chart. The Load demo button restores the Meadow landing-page scenario. See
 [DEMO.md](DEMO.md) for exact expected totals, formulas, API behavior, and checks.
 The release note supplies scenario context; broader cited contributor analysis
 remains a future milestone.
+
+## Structured campaign notes
+
+Campaign notes now have validated stable IDs, campaign IDs, event dates,
+categories, descriptions, and fictional source references. Nine seeded events
+include plausible contributors and distractors across campaigns and dates.
+The metrics API retrieves date/campaign-matched candidates and the chart displays
+their context. See [NOTES.md](NOTES.md) for schema and selection fixtures.
+Relevance ranking and generated explanations remain future work.

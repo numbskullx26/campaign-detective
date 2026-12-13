@@ -10,10 +10,18 @@ export type Totals = {
   attributed_revenue: number;
 };
 export type CampaignNote = {
-  date: string;
+  event_date: string;
   title: string;
   note_id: string;
-  text: string;
+  campaign_id: string;
+  category:
+    | "landing_page_release"
+    | "creative_change"
+    | "budget_adjustment"
+    | "promotion"
+    | "tracking_incident";
+  description: string;
+  source_reference: string;
 };
 export type Metrics = {
   campaign_id: string;

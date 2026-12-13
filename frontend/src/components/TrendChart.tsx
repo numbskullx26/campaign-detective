@@ -136,11 +136,11 @@ export function TrendChart({
             {notes.map((note) => (
               <ReferenceLine
                 key={note.note_id}
-                x={note.date}
+                x={note.event_date}
                 stroke="var(--muted)"
                 strokeDasharray="4 4"
                 label={{
-                  value: "LP release",
+                  value: note.category.replaceAll("_", " "),
                   fill: "var(--muted)",
                   position: "top",
                   fontSize: 11,
@@ -150,6 +150,12 @@ export function TrendChart({
           </LineChart>
         </ResponsiveContainer>
       </div>
+      {notes.length > 0 && (
+        <p className="mt-5 text-xs text-[var(--muted)]">
+          Campaign notes for the selected periods · events are context, not
+          confirmed contributors. All sources are fictional seed references.
+        </p>
+      )}
       {notes.map((note) => (
         <aside
           key={note.note_id}
@@ -157,13 +163,17 @@ export function TrendChart({
           className="mt-5 rounded-xl bg-[var(--inset)] p-4 text-sm"
         >
           <p className="font-medium">
-            {note.title} · {note.date}
+            {note.title} · {note.event_date}
           </p>
           <p className="mt-2 leading-6 text-[var(--muted)]">
-            {note.text}{" "}
+            {note.description}{" "}
             <a className="underline" href={`#${note.note_id}`}>
               [{note.note_id}]
             </a>
+          </p>
+          <p className="mt-2 break-words text-xs text-[var(--muted)]">
+            {note.category.replaceAll("_", " ")} · Source:{" "}
+            {note.source_reference}
           </p>
         </aside>
       ))}

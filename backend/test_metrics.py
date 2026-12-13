@@ -25,19 +25,20 @@ class MetricsTests(unittest.TestCase):
         self.assertEqual(data['totals'], {'impressions': 300000, 'clicks': 6000, 'spend': 3000, 'purchases': 600, 'attributed_revenue': 30000})
         self.assertEqual(data['kpis'], {'ctr': .02, 'purchase_conversion_rate': .1, 'cpa': 5, 'roas': 10})
         self.assertEqual(data['days_with_data'], 15)
-        self.assertEqual(data['notes'], [])
+        self.assertEqual([note['note_id'] for note in data['notes']], ['meadow-creative-2026-11-05', 'meadow-budget-2026-11-10'])
 
     def test_demo_comparison_exact(self):
         data = self.period(start='2026-11-16', end='2026-11-30')
         self.assertEqual(data['totals'], {'impressions': 300000, 'clicks': 6000, 'spend': 3000, 'purchases': 300, 'attributed_revenue': 15000})
         self.assertEqual(data['kpis'], {'ctr': .02, 'purchase_conversion_rate': .05, 'cpa': 10, 'roas': 5})
-        self.assertEqual(data['notes'][0]['date'], '2026-11-16')
+        self.assertEqual(data['notes'][0]['event_date'], '2026-11-16')
 
     def test_other_campaign_and_full_month(self):
         data = self.period(campaign='atlas-evergreen', end='2026-11-30')
         self.assertEqual(data['totals'], {'impressions': 240000, 'clicks': 4800, 'spend': 2400, 'purchases': 240, 'attributed_revenue': 19200})
         self.assertEqual(data['kpis'], {'ctr': .02, 'purchase_conversion_rate': .05, 'cpa': 10, 'roas': 8})
-        self.assertEqual(data['notes'], [])
+        self.assertEqual(len(data['notes']), 3)
+        self.assertTrue(all(note['campaign_id'] == 'atlas-evergreen' for note in data['notes']))
         full = self.period(end='2026-11-30')
         self.assertEqual(full['totals'], {'impressions': 600000, 'clicks': 12000, 'spend': 6000, 'purchases': 900, 'attributed_revenue': 45000})
         self.assertAlmostEqual(full['kpis']['cpa'], 6000 / 900)

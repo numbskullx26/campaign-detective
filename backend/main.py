@@ -1,8 +1,9 @@
 from datetime import date
 
 from fastapi import FastAPI, HTTPException
-from .data import CAMPAIGNS, DAILY_DATA, RELEASE
+from .data import CAMPAIGNS, DAILY_DATA
 from .metrics import summarize
+from .notes import select_notes
 
 app = FastAPI(title="Campaign Detective API", version="0.1.0")
 
@@ -30,5 +31,5 @@ async def metrics(campaign_id: str, start_date: date, end_date: date) -> dict:
         "campaign_id": campaign_id, "start_date": start, "end_date": end,
         "days_with_data": len(rows), **summarize(rows),
         "daily": [{**row, "kpis": summarize([row])["kpis"]} for row in rows],
-        "notes": [RELEASE] if campaign_id == "meadow-launch" and start <= RELEASE["date"] <= end else [],
+        "notes": [note.model_dump(mode="json") for note in select_notes(campaign_id, start_date, end_date)],
     }

@@ -27,4 +27,3 @@ def seed_data() -> list[dict]:
 
 
 DAILY_DATA = seed_data()
-RELEASE = {"date": "2026-11-16", "title": "Landing-page release", "note_id": "meadow-release-2026-11-16", "text": "Fictional campaign log: Meadow landing-page v2 launched on November 16. The purchase funnel changed; ad delivery and creative were unchanged. This timing is a plausible contributor, not proof of causation."}
