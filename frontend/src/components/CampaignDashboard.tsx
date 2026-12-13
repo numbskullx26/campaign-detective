@@ -8,6 +8,7 @@ import { ComparisonFilters } from "./ComparisonFilters";
 import { KPIComparison } from "./KPIComparison";
 import { TrendChart } from "./TrendChart";
 import { HealthStatus } from "./HealthStatus";
+import { ComparisonInvestigation } from "./ComparisonInvestigation";
 export function CampaignDashboard() {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const {
@@ -133,6 +134,12 @@ export function CampaignDashboard() {
           <KPIComparison
             baseline={result.baseline.kpis}
             comparison={result.comparison.kpis}
+          />
+          <ComparisonInvestigation
+            key={JSON.stringify([campaignId, baseline, comparison])}
+            campaignId={campaignId}
+            baseline={baseline}
+            comparison={comparison}
           />
           <TrendChart
             baseline={result.baseline}

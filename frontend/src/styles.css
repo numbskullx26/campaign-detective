@@ -165,6 +165,16 @@ a {
 .skip-link:focus {
   top: 12px;
 }
+.evidence-dialog {
+  width: min(620px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  overflow-y: auto;
+}
+.evidence-dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+  backdrop-filter: blur(4px);
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -9,6 +9,8 @@ import {
   act,
 } from "@testing-library/react";
 import { InvestigationPanel } from "./InvestigationPanel";
+import { ComparisonInvestigation } from "./ComparisonInvestigation";
+import { MemoryRouter } from "react-router-dom";
 import type { Investigation } from "../types/investigation";
 
 const selection = {
@@ -109,6 +111,107 @@ const response = (body: unknown, status = 200) =>
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+});
+
+// jsdom does not implement the native modal-dialog methods.
+Object.defineProperty(HTMLDialogElement.prototype, "showModal", {
+  configurable: true,
+  value: function (this: HTMLDialogElement) {
+    this.setAttribute("open", "");
+  },
+});
+Object.defineProperty(HTMLDialogElement.prototype, "close", {
+  configurable: true,
+  value: function (this: HTMLDialogElement) {
+    this.removeAttribute("open");
+  },
+});
+
+describe("compact comparison explanation", () => {
+  it("separates observations from hypotheses and opens the cited source note", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response(fixture)));
+    render(
+      <MemoryRouter>
+        <ComparisonInvestigation {...selection} />
+      </MemoryRouter>,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Explain this comparison" }),
+    );
+    const facts = await screen.findByRole("region", { name: "Observed facts" });
+    const hypotheses = screen.getByRole("region", {
+      name: "Plausible hypotheses",
+    });
+    expect(facts.textContent).toContain("50.0% decline relative to baseline");
+    expect(facts.textContent).not.toContain(fixture.contributors[0].title);
+    expect(hypotheses.textContent).toContain(fixture.contributors[0].title);
+    expect(hypotheses.textContent).toContain(
+      fixture.contributors[0].causal_limit,
+    );
+    const citation = screen.getByRole("button", {
+      name: "Open note: release-1",
+    });
+    citation.focus();
+    fireEvent.click(citation);
+    const dialog = screen.getByRole("dialog", { name: "Landing-page v2" });
+    expect(dialog.textContent).toContain("A new purchase form was released.");
+    expect(dialog.textContent).toContain("fictional:release/1");
+    fireEvent.click(screen.getByRole("button", { name: "Close source note" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(citation);
+    fireEvent.click(citation);
+    fireEvent(
+      screen.getByRole("dialog"),
+      new Event("cancel", { bubbles: true, cancelable: true }),
+    );
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByText(fixture.limitations[0])).toBeTruthy();
+  });
+
+  it("renders null facts and no supported hypothesis without inventing citations", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValue(
+          response({
+            ...fixture,
+            contributors: [],
+            notes: [],
+            baseline: {
+              ...fixture.baseline,
+              kpis: { ...fixture.baseline.kpis, ctr: null },
+            },
+            changes: {
+              ...fixture.changes,
+              kpis: {
+                ...fixture.changes.kpis,
+                ctr: {
+                  absolute: null,
+                  relative_percent: null,
+                  percentage_points: null,
+                },
+              },
+            },
+          }),
+        ),
+    );
+    render(
+      <MemoryRouter>
+        <ComparisonInvestigation {...selection} />
+      </MemoryRouter>,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Explain this comparison" }),
+    );
+    expect(
+      await screen.findByText(
+        "No hypothesis is supported by the current rules and selected evidence.",
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText("Relative change unavailable")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Open note:/ })).toBeNull();
+  });
 });
 
 describe("investigation UI", () => {

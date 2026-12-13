@@ -111,6 +111,13 @@ filters, KPI cards and trends, and `/investigate` contains the investigation UI.
 The header and homepage cards link to each workspace. The comparison page's
 **Investigate this comparison** link carries the current campaign/date selection
 to the investigation page. Click **Investigate changes** there to run the API.
+For a compact explanation alongside the KPIs, click **Explain this comparison**
+in the panel immediately beneath the cards. Measured facts and plausible
+hypotheses are presented separately. Citation buttons open a modal showing the
+underlying note and source reference; close it with the close button or Escape.
+Limitations are expandable, and **Open full investigation** leads to detailed
+reasoning and alternatives on the separate investigation page. Changing filters
+clears the compact result and cancels its pending request.
 **Edit comparison** returns to the filters. Citation links jump to evidence cards.
 Selections survive client-side navigation; a full reload restores the demo.
 Leaving the investigation page cancels pending requests and clears its results.

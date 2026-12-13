@@ -55,3 +55,11 @@ explicit causal limitation alongside each contributor and its citation. Pure
 rules in `backend/rules.py` provide reference behavior without an LLM. The
 investigation page displays observed metrics, inference, source evidence, and
 what campaign-level aggregates cannot establish. Rule policy version is 1.1.
+
+## Explanation alongside comparison
+
+A compact panel beneath the comparison KPIs now separates measured observations
+from contributor hypotheses. It fetches the existing investigation endpoint on
+an explicit click, shows summary and expandable limitations, and opens cited
+source notes in a modal. Full reasoning remains on the dedicated investigation
+page so the comparison workspace stays focused.
