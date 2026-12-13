@@ -7,6 +7,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { SpotlightCard } from "./ui/SpotlightCard";
+import { Link } from "react-router-dom";
 const steps = [
   {
     icon: FolderSearch,
@@ -49,9 +50,12 @@ export function Workflow() {
             Four steps. A clearer picture.
           </h2>
         </div>
-        <span className="flex items-center gap-2 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--muted)]">
-          Coming in future milestones <ArrowRight size={13} />
-        </span>
+        <Link
+          to="/compare"
+          className="flex items-center gap-2 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--accent)]"
+        >
+          Begin with a comparison <ArrowRight size={13} />
+        </Link>
       </div>
       <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {steps.map(({ icon: Icon, title, description }, index) => (
@@ -78,6 +82,13 @@ export function Workflow() {
               <p className="mt-3 text-sm leading-6 text-[var(--muted)]">
                 {description}
               </p>
+              <Link
+                to={index === 3 ? "/investigate" : "/compare"}
+                className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[var(--accent)]"
+              >
+                {index === 3 ? "Open investigation" : "Open comparison"}{" "}
+                <ArrowRight size={12} />
+              </Link>
             </SpotlightCard>
           </motion.li>
         ))}

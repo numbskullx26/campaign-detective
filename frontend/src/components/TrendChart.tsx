@@ -152,31 +152,10 @@ export function TrendChart({
       </div>
       {notes.length > 0 && (
         <p className="mt-5 text-xs text-[var(--muted)]">
-          Campaign notes for the selected periods · events are context, not
-          confirmed contributors. All sources are fictional seed references.
+          Event markers show campaign context, not confirmed causes. Open an
+          investigation to review the source notes and plausible contributors.
         </p>
       )}
-      {notes.map((note) => (
-        <aside
-          key={note.note_id}
-          id={note.note_id}
-          className="mt-5 rounded-xl bg-[var(--inset)] p-4 text-sm"
-        >
-          <p className="font-medium">
-            {note.title} · {note.event_date}
-          </p>
-          <p className="mt-2 leading-6 text-[var(--muted)]">
-            {note.description}{" "}
-            <a className="underline" href={`#${note.note_id}`}>
-              [{note.note_id}]
-            </a>
-          </p>
-          <p className="mt-2 break-words text-xs text-[var(--muted)]">
-            {note.category.replaceAll("_", " ")} · Source:{" "}
-            {note.source_reference}
-          </p>
-        </aside>
-      ))}
     </section>
   );
 }

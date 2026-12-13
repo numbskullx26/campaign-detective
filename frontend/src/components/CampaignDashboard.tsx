@@ -2,18 +2,23 @@ import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { getJSON } from "../lib/api";
 import type { Campaign, Metrics, Period } from "../types/metrics";
+import { Link } from "react-router-dom";
+import { useComparison } from "../context/ComparisonContext";
 import { ComparisonFilters } from "./ComparisonFilters";
 import { KPIComparison } from "./KPIComparison";
 import { TrendChart } from "./TrendChart";
 import { HealthStatus } from "./HealthStatus";
-import { InvestigationPanel } from "./InvestigationPanel";
-const demoBaseline = { start: "2026-11-01", end: "2026-11-15" };
-const demoComparison = { start: "2026-11-16", end: "2026-11-30" };
 export function CampaignDashboard() {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
-  const [campaignId, setCampaignId] = useState("meadow-launch");
-  const [baseline, setBaseline] = useState<Period>(demoBaseline);
-  const [comparison, setComparison] = useState<Period>(demoComparison);
+  const {
+    campaignId,
+    setCampaignId,
+    baseline,
+    setBaseline,
+    comparison,
+    setComparison,
+    loadDemo,
+  } = useComparison();
   const [result, setResult] = useState<{
     baseline: Metrics;
     comparison: Metrics;
@@ -67,18 +72,13 @@ export function CampaignDashboard() {
       });
     return () => controller.abort();
   }, [campaignId, baseline, comparison, attempt]);
-  function loadDemo() {
-    setCampaignId("meadow-launch");
-    setBaseline({ ...demoBaseline });
-    setComparison({ ...demoComparison });
-  }
   return (
     <div id="comparison" className="space-y-6 py-10">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p className="eyebrow">Campaign investigation</p>
+          <p className="eyebrow">01 / Comparison</p>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">
-            Find the story behind the shift.
+            See what changed.
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-6 text-[var(--muted)]">
             Compare two periods of fictional campaign data. Start with the
@@ -138,12 +138,18 @@ export function CampaignDashboard() {
             baseline={result.baseline}
             comparison={result.comparison}
           />
-          <InvestigationPanel
-            key={JSON.stringify([campaignId, baseline, comparison])}
-            campaignId={campaignId}
-            baseline={baseline}
-            comparison={comparison}
-          />
+          <div className="spotlight-card flex flex-wrap items-center justify-between gap-4 p-6">
+            <div>
+              <h2 className="font-semibold">Ready to explore why?</h2>
+              <p className="mt-2 text-sm text-[var(--muted)]">
+                Carry these campaign and date selections into an evidence-backed
+                investigation.
+              </p>
+            </div>
+            <Link to="/investigate" className="primary-button">
+              Investigate this comparison →
+            </Link>
+          </div>
           <section
             className="spotlight-card overflow-x-auto p-6"
             aria-label="Underlying period totals"

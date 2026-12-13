@@ -39,3 +39,11 @@ rule scope, demo expectations, and checks. The dashboard's **Investigate changes
 button submits selected filters and displays the summary, measured KPI changes,
 cited evidence, limitations, and alternatives. Changing filters clears the
 investigation and cancels pending requests.
+
+## Separate workspaces
+
+The homepage (`/`) introduces the use case and links to concise workflow steps.
+Comparison (`/compare`) contains campaign/date filters, KPIs and trends.
+Investigation (`/investigate`) contains rule-based explanations and cited evidence.
+Selections are shared across client-side navigation. Investigation requests run
+only on an explicit button click, and leaving that page cancels pending requests.

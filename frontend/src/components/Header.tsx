@@ -1,10 +1,11 @@
-import { ScanSearch, ArrowUpRight } from "lucide-react";
+import { ScanSearch } from "lucide-react";
+import { Link, NavLink } from "react-router-dom";
 import { ThemeToggle } from "./ui/ThemeToggle";
 export function Header() {
   return (
-    <header className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-7 sm:px-10">
-      <a
-        href="#main"
+    <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-7 sm:px-10">
+      <Link
+        to="/"
         className="flex items-center gap-3 font-semibold tracking-tight"
         aria-label="Campaign Detective home"
       >
@@ -14,14 +15,27 @@ export function Header() {
         <span>
           Campaign<span className="text-[var(--muted)]"> Detective</span>
         </span>
-      </a>
-      <nav aria-label="Main navigation" className="flex items-center gap-6">
-        <a
-            href="#comparison"
-          className="hidden items-center gap-1 text-sm text-[var(--muted)] sm:flex"
-        >
-            Compare campaigns <ArrowUpRight size={14} />
-        </a>
+      </Link>
+      <nav
+        aria-label="Main navigation"
+        className="flex flex-wrap items-center gap-2 sm:gap-3"
+      >
+        {[
+          ["/", "Home"],
+          ["/compare", "Compare"],
+          ["/investigate", "Investigate"],
+        ].map(([to, label]) => (
+          <NavLink
+            end={to === "/"}
+            key={to}
+            to={to}
+            className={({ isActive }) =>
+              `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${isActive ? "bg-[var(--accent-soft)] text-[var(--accent)]" : "text-[var(--muted)] hover:text-[var(--text)]"}`
+            }
+          >
+            {label}
+          </NavLink>
+        ))}
         <ThemeToggle />
       </nav>
     </header>

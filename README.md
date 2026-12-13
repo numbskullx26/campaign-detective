@@ -79,7 +79,7 @@ The expected response is `{"status":"ok"}`.
 `src/App.tsx` composes the page, theme provider, and shared motion settings.
 Page sections live in `src/components/`: `Header`, `CampaignDashboard`,
 `ComparisonFilters`, `KPIComparison`, `TrendChart`, and `HealthStatus`.
-The dashboard owns campaign and period selections and cancels stale requests
+`ComparisonContext` shares campaign and period selections across pages. The dashboard cancels stale requests
 when filters change. Shared API/types live in `src/lib/` and `src/types/`.
 Reusable `SpotlightCard` and `ThemeToggle`
 components live in `src/components/ui/`. API request logic lives in
@@ -92,7 +92,7 @@ there is no saved choice. Framer Motion supplies entrance, chart, and hover
 animations and respects the device's reduced-motion preference. Spotlight cards
 use a local Aceternity-inspired implementation; no Aceternity package is required.
 
-The main screen now loads real seeded data from the local API and uses Recharts
+The comparison page loads real seeded data from the local API and uses Recharts
 for daily trends. Select a campaign and two inclusive date ranges, or click
 **Load demo** to restore the known landing-page scenario. See [DEMO.md](DEMO.md)
 for exact expected totals, API examples, and the regression test command.
@@ -106,10 +106,19 @@ and cited contributor hypotheses. See [INVESTIGATIONS.md](INVESTIGATIONS.md)
 for a runnable curl example and the rule policy. Explore API schemas at
 `http://127.0.0.1:8000/docs` while the backend runs.
 
-To run an investigation in the UI, select a campaign and two date ranges (or
-click **Load demo**), then click **Investigate changes** below the trend chart.
-Citation links jump to the evidence cards. Changing filters clears the result;
-click the button again to investigate the new comparison.
+The app has three routes: `/` is the introductory homepage, `/compare` contains
+filters, KPI cards and trends, and `/investigate` contains the investigation UI.
+The header and homepage cards link to each workspace. The comparison page's
+**Investigate this comparison** link carries the current campaign/date selection
+to the investigation page. Click **Investigate changes** there to run the API.
+**Edit comparison** returns to the filters. Citation links jump to evidence cards.
+Selections survive client-side navigation; a full reload restores the demo.
+Leaving the investigation page cancels pending requests and clears its results.
+Heavy workspaces load on demand; homepage navigation and theme controls work on mobile.
+
+Vite serves these routes during development. Production hosting must rewrite
+non-API app routes to `index.html` so direct links and refreshes work. `/api`
+requests must still be routed to the backend.
 
 Frontend interaction checks:
 

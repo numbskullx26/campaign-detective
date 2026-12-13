@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
-import { ArrowDown } from "lucide-react";
-import { HealthStatus } from "./HealthStatus";
+import { ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import { InvestigationPreview } from "./InvestigationPreview";
 export function Hero() {
   return (
@@ -29,15 +29,21 @@ export function Hero() {
           Go beyond the numbers. Connect performance shifts to the campaign
           decisions behind them.
         </p>
-        <a
-          href="#workflow"
+        <Link
+          to="/compare"
           className="primary-button mt-8 inline-flex items-center gap-3"
         >
-          Explore the workflow <ArrowDown size={16} />
+          Start comparing <ArrowRight size={16} />
+        </Link>
+        <a
+          href="#workflow"
+          className="ml-5 inline-flex py-3 text-sm text-[var(--muted)] underline underline-offset-4"
+        >
+          How it works
         </a>
-        <div className="mt-8">
-          <HealthStatus />
-        </div>
+        <p className="mt-5 text-xs text-[var(--muted)]">
+          Two campaigns. Thirty days. One clearer picture. Try the guided demo.
+        </p>
       </motion.div>
       <InvestigationPreview />
     </section>

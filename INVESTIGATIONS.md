@@ -72,12 +72,14 @@ Code flow: `main.py` validates HTTP input → `investigations.py` orchestrates
 period summaries, changes, notes and rules → `periods.py` retrieves rows →
 `metrics.py` aggregates. Pydantic models in `models.py` define request and
 response schemas, exposed in FastAPI's `/docs`. No frontend integration is
-required to use the API directly. The dashboard now provides an **Investigate
-changes** button beneath the chart. It posts the currently selected campaign
+required to use the API directly. The `/compare` page links to `/investigate`,
+where the **Investigate changes** button posts the currently selected campaign
 and dates, then renders the summary, server-calculated KPI changes, contributors,
 citations, coverage, limitations, alternatives, and source notes. Citation links
 jump to the corresponding evidence card. Requests have a 15-second client timeout;
-errors offer retry. Changing filters clears results and cancels pending requests.
+errors offer retry. Leaving the investigation page clears results and cancels
+pending requests; the shared campaign/date selections remain available when
+returning to comparison. Reloading the app restores the default demo selections.
 
 Run checks:
 
