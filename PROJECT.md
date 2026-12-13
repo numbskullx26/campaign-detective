@@ -28,3 +28,14 @@ include plausible contributors and distractors across campaigns and dates.
 The metrics API retrieves date/campaign-matched candidates and the chart displays
 their context. See [NOTES.md](NOTES.md) for schema and selection fixtures.
 Relevance ranking and generated explanations remain future work.
+
+## Deterministic investigations
+
+`POST /api/investigations` now compares two periods, calculates absolute,
+relative, and percentage-point changes, and evaluates a conservative landing-page
+rule with citations, alternative hypotheses, and explicit limitations.
+See [INVESTIGATIONS.md](INVESTIGATIONS.md) for the request/response contract,
+rule scope, demo expectations, and checks. The dashboard's **Investigate changes**
+button submits selected filters and displays the summary, measured KPI changes,
+cited evidence, limitations, and alternatives. Changing filters clears the
+investigation and cancels pending requests.

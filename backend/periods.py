@@ -1,0 +1,17 @@
+"""Shared campaign/date retrieval for metrics and investigations."""
+from datetime import date
+from .data import DAILY_DATA
+from .metrics import summarize
+
+
+def period_rows(campaign_id: str, start_date: date, end_date: date) -> list[dict]:
+    start, end = start_date.isoformat(), end_date.isoformat()
+    return [row for row in DAILY_DATA
+            if row["campaign_id"] == campaign_id and start <= row["date"] <= end]
+
+
+def period_summary(campaign_id: str, start_date: date, end_date: date) -> dict:
+    rows = period_rows(campaign_id, start_date, end_date)
+    return {"start_date": start_date, "end_date": end_date,
+            "requested_days": (end_date - start_date).days + 1,
+            "days_with_data": len(rows), **summarize(rows)}

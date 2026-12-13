@@ -100,3 +100,20 @@ for exact expected totals, API examples, and the regression test command.
 Campaign notes are modeled in `backend/models.py` and seeded/retrieved in
 `backend/notes.py`. See [NOTES.md](NOTES.md) for the schema, realistic event
 fixtures, source-reference behavior, and the complete backend test command.
+
+The backend also offers `POST /api/investigations` for deterministic comparisons
+and cited contributor hypotheses. See [INVESTIGATIONS.md](INVESTIGATIONS.md)
+for a runnable curl example and the rule policy. Explore API schemas at
+`http://127.0.0.1:8000/docs` while the backend runs.
+
+To run an investigation in the UI, select a campaign and two date ranges (or
+click **Load demo**), then click **Investigate changes** below the trend chart.
+Citation links jump to the evidence cards. Changing filters clears the result;
+click the button again to investigate the new comparison.
+
+Frontend interaction checks:
+
+```bash
+cd frontend
+npm test
+```

@@ -22,6 +22,7 @@ export type CampaignNote = {
     | "tracking_incident";
   description: string;
   source_reference: string;
+  live_change: boolean;
 };
 export type Metrics = {
   campaign_id: string;

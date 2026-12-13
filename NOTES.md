@@ -13,6 +13,7 @@ memory; there is no database or note-writing endpoint yet.
 | `title` | Short event label for the UI |
 | `description` | Event details, including scope and whether it affected the live campaign |
 | `source_reference` | Traceable fictional log identifier, not a live URL |
+| `live_change` | Boolean rule input; true only for recorded live changes, false by default |
 
 Required strings cannot be blank. IDs use lowercase letters, digits, and
 hyphens; categories are an enum; unknown fields are rejected. Records are
@@ -41,7 +42,9 @@ dates, sorted by date then stable ID. It does not rank notes or assert causality
 In-period distractors are deliberately returned so a later explanation layer
 must evaluate the descriptions rather than assume every returned note is causal.
 No lookback window is applied; persistent effects from older events require a
-future investigation policy.
+future investigation policy. A deterministic investigation endpoint now evaluates
+these candidates using structured `live_change` metadata and numeric conditions;
+see [INVESTIGATIONS.md](INVESTIGATIONS.md) for the current rule scope.
 
 `GET /api/metrics` now returns this model in `notes`, replacing the previous
 `date`/`text` fields with `event_date`/`description` and adding campaign, category,

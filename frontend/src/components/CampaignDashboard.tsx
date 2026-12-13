@@ -6,6 +6,7 @@ import { ComparisonFilters } from "./ComparisonFilters";
 import { KPIComparison } from "./KPIComparison";
 import { TrendChart } from "./TrendChart";
 import { HealthStatus } from "./HealthStatus";
+import { InvestigationPanel } from "./InvestigationPanel";
 const demoBaseline = { start: "2026-11-01", end: "2026-11-15" };
 const demoComparison = { start: "2026-11-16", end: "2026-11-30" };
 export function CampaignDashboard() {
@@ -136,6 +137,12 @@ export function CampaignDashboard() {
           <TrendChart
             baseline={result.baseline}
             comparison={result.comparison}
+          />
+          <InvestigationPanel
+            key={JSON.stringify([campaignId, baseline, comparison])}
+            campaignId={campaignId}
+            baseline={baseline}
+            comparison={comparison}
           />
           <section
             className="spotlight-card overflow-x-auto p-6"

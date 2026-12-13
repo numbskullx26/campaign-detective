@@ -1,8 +1,9 @@
 export async function getJSON<T>(
   path: string,
   signal: AbortSignal,
+  options?: RequestInit,
 ): Promise<T> {
-  const response = await fetch(path, { signal });
+  const response = await fetch(path, { ...options, signal });
   if (!response.ok) {
     const body = await response.json().catch(() => null);
     throw new Error(

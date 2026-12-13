@@ -48,7 +48,7 @@ class NotesTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         notes = response.json()['notes']
         self.assertEqual(len(notes), 5)
-        self.assertEqual(set(notes[0]), {'note_id', 'campaign_id', 'event_date', 'category', 'title', 'description', 'source_reference'})
+        self.assertEqual(set(notes[0]), {'note_id', 'campaign_id', 'event_date', 'category', 'title', 'description', 'source_reference', 'live_change'})
         self.assertEqual([note['event_date'] for note in notes], sorted(note['event_date'] for note in notes))
         self.assertEqual(notes[2]['note_id'], 'meadow-release-2026-11-16')
         # Candidate retrieval intentionally retains in-period non-causal context.
