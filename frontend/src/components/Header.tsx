@@ -17,10 +17,10 @@ export function Header() {
       </a>
       <nav aria-label="Main navigation" className="flex items-center gap-6">
         <a
-          href="#workflow"
+            href="#comparison"
           className="hidden items-center gap-1 text-sm text-[var(--muted)] sm:flex"
         >
-          The workflow <ArrowUpRight size={14} />
+            Compare campaigns <ArrowUpRight size={14} />
         </a>
         <ThemeToggle />
       </nav>

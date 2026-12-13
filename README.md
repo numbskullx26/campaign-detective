@@ -77,8 +77,11 @@ The expected response is `{"status":"ok"}`.
 ## Frontend structure and styling
 
 `src/App.tsx` composes the page, theme provider, and shared motion settings.
-Page sections live in `src/components/`: `Header`, `Hero`, `InvestigationPreview`,
-`Workflow`, and `HealthStatus`. Reusable `SpotlightCard` and `ThemeToggle`
+Page sections live in `src/components/`: `Header`, `CampaignDashboard`,
+`ComparisonFilters`, `KPIComparison`, `TrendChart`, and `HealthStatus`.
+The dashboard owns campaign and period selections and cancels stale requests
+when filters change. Shared API/types live in `src/lib/` and `src/types/`.
+Reusable `SpotlightCard` and `ThemeToggle`
 components live in `src/components/ui/`. API request logic lives in
 `src/hooks/useHealth.ts`, and theme state lives in `src/context/ThemeContext.tsx`.
 
@@ -89,5 +92,7 @@ there is no saved choice. Framer Motion supplies entrance, chart, and hover
 animations and respects the device's reduced-motion preference. Spotlight cards
 use a local Aceternity-inspired implementation; no Aceternity package is required.
 
-The investigation preview is illustrative. Campaign comparison features remain
-planned for future milestones; the API health status uses a real backend request.
+The main screen now loads real seeded data from the local API and uses Recharts
+for daily trends. Select a campaign and two inclusive date ranges, or click
+**Load demo** to restore the known landing-page scenario. See [DEMO.md](DEMO.md)
+for exact expected totals, API examples, and the regression test command.
