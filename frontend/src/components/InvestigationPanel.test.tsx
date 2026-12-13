@@ -72,6 +72,13 @@ const fixture: Investigation = {
       rule_id: "landing-page-post-click-decline-v1",
       title: "Landing-page release may have contributed",
       explanation: "Timing does not prove causation.",
+      reasoning_steps: [
+        "CTR remained stable: 2.00% to 2.00%.",
+        "Purchase conversion and ROAS declined.",
+        "A live landing-page release occurred at the comparison start.",
+      ],
+      causal_limit:
+        "Campaign-level aggregates cannot prove that the release caused the decline.",
       affected_metrics: ["purchase_conversion_rate"],
       citations: [
         { note_id: "release-1", source_reference: "fictional:release/1" },
@@ -135,6 +142,10 @@ describe("investigation UI", () => {
       document.getElementById("investigation-note-release-1")?.textContent,
     ).toContain("fictional:release/1");
     expect(screen.getByText(fixture.limitations[0])).toBeTruthy();
+    expect(
+      screen.getByText(fixture.contributors[0].reasoning_steps[0]),
+    ).toBeTruthy();
+    expect(screen.getByText(fixture.contributors[0].causal_limit)).toBeTruthy();
     expect(screen.getByText(fixture.alternative_explanations[0])).toBeTruthy();
   });
 

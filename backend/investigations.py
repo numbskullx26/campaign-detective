@@ -1,7 +1,8 @@
 """Versioned, conservative deterministic rules; no LLM or causal inference."""
 from math import isclose
 
-from .models import InvestigationRequest, InvestigationResponse, NoteCategory
+from .models import InvestigationRequest, InvestigationResponse
+from .rules import landing_page_contributor
 from .notes import select_notes
 from .periods import period_summary
 
@@ -46,24 +47,12 @@ def investigate(request: InvestigationRequest) -> InvestigationResponse:
         limitations.append("Relative changes from a zero baseline are undefined and returned as null.")
 
     before, after = baseline["kpis"], comparison["kpis"]
-    supported_pattern = (
-        complete and ordered
-        and all(value is not None for value in (*before.values(), *after.values()))
-        and before["ctr"] > 0
-        and abs(after["ctr"] - before["ctr"]) / before["ctr"] <= 0.05
-        and after["purchase_conversion_rate"] < before["purchase_conversion_rate"]
-        and after["roas"] < before["roas"]
-    )
     contributors, unselected = [], []
     for note in notes:
-        if supported_pattern and note.category == NoteCategory.LANDING_PAGE_RELEASE and note.live_change and note.event_date == request.comparison.start_date:
-            contributors.append({
-                "rule_id": "landing-page-post-click-decline-v1",
-                "title": "Landing-page release may have contributed to post-click decline",
-                "explanation": "CTR stayed within 5% of baseline while purchase conversion and ROAS fell. A live landing-page release occurred at the comparison start. This is consistent with a post-click funnel change, but does not prove the release caused the decline.",
-                "affected_metrics": ["purchase_conversion_rate", "roas"],
-                "citations": [{"note_id": note.note_id, "source_reference": note.source_reference}],
-            })
+        contributor = landing_page_contributor(before, after, note, request.comparison.start_date,
+                                              eligible=complete and ordered and all(value is not None for value in (*before.values(), *after.values())))
+        if contributor:
+            contributors.append(contributor)
         else:
             reason = (
                 "Context-only event: no live campaign change is recorded."
@@ -91,7 +80,7 @@ def investigate(request: InvestigationRequest) -> InvestigationResponse:
             "Unverified hypothesis: attribution or measurement changes could affect reported results; event-level tracking and attribution audits would be needed. The supplied notes do not establish such a change.",
         ]
     return InvestigationResponse(
-        rule_version="1.0", campaign_id=request.campaign_id,
+        rule_version="1.1", campaign_id=request.campaign_id,
         baseline=baseline, comparison=comparison, changes=changes, summary=summary,
         notes=notes, contributors=contributors, unselected_notes=unselected,
         limitations=limitations, alternative_explanations=alternatives,

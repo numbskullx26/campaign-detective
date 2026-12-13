@@ -152,6 +152,22 @@ export function InvestigationPanel(selection: InvestigationSelection) {
                   <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
                     {contributor.explanation}
                   </p>
+                  <h5 className="mt-4 text-sm font-semibold">
+                    How this conclusion was reached
+                  </h5>
+                  <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-[var(--muted)]">
+                    {contributor.reasoning_steps.map((step) => (
+                      <li key={step}>{step}</li>
+                    ))}
+                  </ol>
+                  <div className="mt-4 rounded-lg bg-[var(--inset)] p-4">
+                    <h5 className="text-sm font-semibold">
+                      What this evidence cannot establish
+                    </h5>
+                    <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
+                      {contributor.causal_limit}
+                    </p>
+                  </div>
                   <div className="mt-3 flex flex-wrap gap-3">
                     {contributor.citations.map((citation) => (
                       <a

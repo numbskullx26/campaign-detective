@@ -33,6 +33,8 @@ export type Investigation = {
     rule_id: string;
     title: string;
     explanation: string;
+    reasoning_steps: string[];
+    causal_limit: string;
     affected_metrics: string[];
     citations: { note_id: string; source_reference: string }[];
   }[];

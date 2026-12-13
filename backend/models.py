@@ -70,6 +70,8 @@ class Contributor(BaseModel):
     rule_id: str
     title: str
     explanation: str
+    reasoning_steps: list[str]
+    causal_limit: str
     affected_metrics: list[str]
     citations: list[Citation]
 

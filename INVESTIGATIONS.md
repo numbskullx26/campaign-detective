@@ -16,7 +16,7 @@ accepted for descriptive comparison, but disables contributor rules.
 
 ## Response contract
 
-- `rule_version`: `1.0`, identifying the explanation policy.
+- `rule_version`: `1.1`, identifying the explanation policy.
 - `campaign_id`, `baseline`, `comparison`: filters, requested days, days with data,
   summed totals, and KPIs using the same data/calculations as `/api/metrics`.
 - `changes.totals` and `changes.kpis`: each metric has `absolute`,
@@ -25,7 +25,8 @@ accepted for descriptive comparison, but disables contributor rules.
 - `notes`: deduplicated campaign/date-matched evidence across the two periods,
   sorted by event date and note ID. These are candidates, not all causal evidence.
 - `contributors`: plausible hypotheses with rule ID, affected metrics,
-  explanation, and citations containing both note ID and source reference.
+  explanation, ordered `reasoning_steps`, explicit `causal_limit`, and citations
+  containing both note ID and source reference.
 - `unselected_notes`: candidate note IDs and why the rules did not use them.
 - `limitations`: causal, data-coverage, time-window, and rule-scope limitations.
 - `alternative_explanations`: explicitly unverified hypotheses and data needed
@@ -48,6 +49,16 @@ The first supported rule requires all of the following:
    occurring exactly on the comparison start date.
 
 The result is a plausible post-click contributor, never a causal conclusion.
+The pure rule is in `backend/rules.py`. Its reference reasoning shows CTR at
+2.00% → 2.00%, conversion at 10.00% → 5.00%, ROAS at 10.00× → 5.00×,
+and the November 16 release at comparison start. The UI displays these premises
+under “How this conclusion was reached” and separately states that campaign-level
+aggregates cannot prove the release caused the decline. Language is generated
+from fixed templates and numeric premises; there is no LLM or external call.
+Version 1.1 adds this explicit reasoning and handles floating-point values at
+the inclusive 5% stability boundary. Other rule eligibility conditions remain
+unchanged. Unit tests exercise each premise, threshold boundaries, event timing,
+live status, and exact citation provenance.
 The rule operates on category, live-change metadata, dates, and numeric values;
 it does not search descriptions for keywords or match a particular campaign ID.
 `live_change` defaults to false on notes. Seed records explicitly mark live

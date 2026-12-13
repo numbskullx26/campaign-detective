@@ -31,6 +31,9 @@ class InvestigationTests(unittest.TestCase):
         self.assertEqual(changes['roas']['absolute'], -5)
         self.assertEqual(changes['roas']['relative_percent'], -50)
         self.assertEqual(len(data['contributors']), 1)
+        self.assertEqual(data['rule_version'], '1.1')
+        self.assertIn('2.00% to 2.00%', data['contributors'][0]['reasoning_steps'][0])
+        self.assertIn('Campaign-level aggregates cannot prove', data['contributors'][0]['causal_limit'])
         citation = data['contributors'][0]['citations'][0]
         self.assertEqual(citation, {'note_id': 'meadow-release-2026-11-16', 'source_reference': 'fictional:deployment-log/MEADOW-124'})
         notes = {note['note_id']: note for note in data['notes']}

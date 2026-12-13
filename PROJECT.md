@@ -47,3 +47,11 @@ Comparison (`/compare`) contains campaign/date filters, KPIs and trends.
 Investigation (`/investigate`) contains rule-based explanations and cited evidence.
 Selections are shared across client-side navigation. Investigation requests run
 only on an explicit button click, and leaving that page cancels pending requests.
+
+## Explicit explanation rules
+
+The landing-page rule now returns an ordered numeric reasoning chain and an
+explicit causal limitation alongside each contributor and its citation. Pure
+rules in `backend/rules.py` provide reference behavior without an LLM. The
+investigation page displays observed metrics, inference, source evidence, and
+what campaign-level aggregates cannot establish. Rule policy version is 1.1.
