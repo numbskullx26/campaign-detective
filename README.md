@@ -73,3 +73,21 @@ curl --fail http://127.0.0.1:8000/api/health
 ```
 
 The expected response is `{"status":"ok"}`.
+
+## Frontend structure and styling
+
+`src/App.tsx` composes the page, theme provider, and shared motion settings.
+Page sections live in `src/components/`: `Header`, `Hero`, `InvestigationPreview`,
+`Workflow`, and `HealthStatus`. Reusable `SpotlightCard` and `ThemeToggle`
+components live in `src/components/ui/`. API request logic lives in
+`src/hooks/useHealth.ts`, and theme state lives in `src/context/ThemeContext.tsx`.
+
+Tailwind CSS is integrated through its Vite plugin. Theme colors are shared CSS
+variables in `src/styles.css`. The header toggle switches light/dark themes and
+saves the choice locally; the initial theme follows the operating system when
+there is no saved choice. Framer Motion supplies entrance, chart, and hover
+animations and respects the device's reduced-motion preference. Spotlight cards
+use a local Aceternity-inspired implementation; no Aceternity package is required.
+
+The investigation preview is illustrative. Campaign comparison features remain
+planned for future milestones; the API health status uses a real backend request.

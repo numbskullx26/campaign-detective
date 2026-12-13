@@ -1,73 +1,28 @@
-import { useEffect, useState } from 'react'
+import { MotionConfig } from "framer-motion";
+import { Header } from "./components/Header";
+import { Hero } from "./components/Hero";
+import { Workflow } from "./components/Workflow";
+import { ThemeProvider } from "./context/ThemeContext";
 
-type HealthState =
-  | { phase: 'loading' }
-  | { phase: 'online'; status: string }
-  | { phase: 'offline'; status: string }
-
-function App() {
-  const [health, setHealth] = useState<HealthState>({ phase: 'loading' })
-
-  useEffect(() => {
-    const controller = new AbortController()
-
-    async function checkHealth() {
-      try {
-        const response = await fetch('/api/health', { signal: controller.signal })
-        const body = (await response.json()) as { status?: string }
-
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`)
-        }
-
-        setHealth({ phase: 'online', status: body.status ?? 'unknown' })
-      } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError') return
-        setHealth({
-          phase: 'offline',
-          status: error instanceof Error ? error.message : 'Unable to connect',
-        })
-      }
-    }
-
-    void checkHealth()
-    return () => controller.abort()
-  }, [])
-
-  const statusText =
-    health.phase === 'loading'
-      ? 'Checking API…'
-      : health.phase === 'online'
-        ? `API status: ${health.status}`
-        : `API unavailable: ${health.status}`
-
+export default function App() {
   return (
-    <main className="shell">
-      <section className="hero">
-        <p className="eyebrow">Milestone 1</p>
-        <h1>Campaign Detective</h1>
-        <p className="intro">
-          Compare campaign performance across two periods, then trace plausible
-          contributors back to cited campaign notes.
-        </p>
-
-        <div className={`health health--${health.phase}`} role="status" aria-live="polite">
-          <span className="health__dot" aria-hidden="true" />
-          {statusText}
+    <ThemeProvider>
+      <MotionConfig reducedMotion="user">
+        <div className="app-surface">
+          <a className="skip-link" href="#main">
+            Skip to content
+          </a>
+          <Header />
+          <main id="main" className="mx-auto max-w-7xl px-6 pb-10 sm:px-10">
+            <Hero />
+            <Workflow />
+            <footer className="mt-12 flex flex-wrap justify-between gap-3 border-t border-[var(--border)] pt-6 text-xs text-[var(--muted)]">
+              <span>Campaign Detective © {new Date().getFullYear()}</span>
+              <span>A little less guesswork. A lot more context.</span>
+            </footer>
+          </main>
         </div>
-      </section>
-
-      <section className="workflow" aria-labelledby="workflow-title">
-        <h2 id="workflow-title">Investigation workflow</h2>
-        <ol>
-          <li><span>01</span>Select a campaign</li>
-          <li><span>02</span>Compare two date ranges</li>
-          <li><span>03</span>Review metric changes</li>
-          <li><span>04</span>Explain contributors with cited notes</li>
-        </ol>
-      </section>
-    </main>
-  )
+      </MotionConfig>
+    </ThemeProvider>
+  );
 }
-
-export default App
