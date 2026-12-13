@@ -2,9 +2,9 @@
 from datetime import date
 import unittest
 
-from backend.models import NoteCategory
-from backend.notes import CAMPAIGN_NOTES
-from backend.rules import landing_page_contributor
+from backend.domain.models import NoteCategory
+from backend.services.notes import CAMPAIGN_NOTES
+from backend.services.rules import landing_page_contributor
 
 
 class ExplanationRuleTests(unittest.TestCase):
@@ -26,7 +26,7 @@ class ExplanationRuleTests(unittest.TestCase):
         self.assertIn('2026-11-16', result['reasoning_steps'][2])
         self.assertIn('plausible contributor, not a proven cause', result['reasoning_steps'][3])
         self.assertIn('Campaign-level aggregates cannot prove', result['causal_limit'])
-        self.assertEqual(result['citations'], [{'note_id': self.note.note_id, 'source_reference': self.note.source_reference}])
+        self.assertEqual(result['citations'], [{'note_id': self.note.note_id, 'source_reference': self.note.source_reference, 'chunk_id': self.note.chunk_id}])
 
     def test_each_numeric_premise_is_required(self):
         for changes in [{'ctr': .022}, {'purchase_conversion_rate': .1}, {'purchase_conversion_rate': .11}, {'roas': 10}, {'roas': 11}, {'ctr': None}, {'purchase_conversion_rate': None}, {'roas': None}]:
@@ -48,9 +48,9 @@ class ExplanationRuleTests(unittest.TestCase):
                 self.assertIsNone(self.evaluate(note=self.note.model_copy(update=changes)))
 
     def test_rule_uses_evidence_metadata_not_a_demo_campaign_id(self):
-        note = self.note.model_copy(update={'campaign_id': 'another-campaign', 'note_id': 'another-release', 'source_reference': 'fictional:deployment/OTHER-1'})
+        note = self.note.model_copy(update={'campaign_id': 'another-campaign', 'note_id': 'another-release', 'source_reference': 'fictional:deployment/OTHER-1', 'chunk_id': 'another-release--details'})
         result = self.evaluate(note=note)
-        self.assertEqual(result['citations'], [{'note_id': 'another-release', 'source_reference': 'fictional:deployment/OTHER-1'}])
+        self.assertEqual(result['citations'], [{'note_id': 'another-release', 'source_reference': 'fictional:deployment/OTHER-1', 'chunk_id': 'another-release--details'}])
 
 
 if __name__ == '__main__':

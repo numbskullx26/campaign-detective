@@ -5,16 +5,16 @@ import unittest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from backend.data import CAMPAIGNS
+from backend.data.campaigns import CAMPAIGNS
 from backend.main import app
-from backend.models import CampaignNote, NoteCategory
-from backend.notes import CAMPAIGN_NOTES, select_notes
+from backend.domain.models import CampaignNote, NoteCategory
+from backend.services.notes import CAMPAIGN_NOTES, select_notes
 
 
 class NotesTests(unittest.TestCase):
     def test_seed_integrity(self):
-        self.assertEqual(len(CAMPAIGN_NOTES), 9)
-        self.assertEqual(len({note.note_id for note in CAMPAIGN_NOTES}), 9)
+        self.assertEqual(len(CAMPAIGN_NOTES), 10)
+        self.assertEqual(len({note.note_id for note in CAMPAIGN_NOTES}), 10)
         self.assertEqual({note.category for note in CAMPAIGN_NOTES}, set(NoteCategory))
         campaign_ids = {campaign['id'] for campaign in CAMPAIGNS}
         self.assertTrue(all(note.campaign_id in campaign_ids for note in CAMPAIGN_NOTES))
@@ -48,7 +48,7 @@ class NotesTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         notes = response.json()['notes']
         self.assertEqual(len(notes), 5)
-        self.assertEqual(set(notes[0]), {'note_id', 'campaign_id', 'event_date', 'category', 'title', 'description', 'source_reference', 'live_change'})
+        self.assertEqual(set(notes[0]), {'note_id', 'campaign_id', 'event_date', 'category', 'title', 'description', 'source_reference', 'live_change', 'chunk_id', 'document_title', 'section', 'source_path'})
         self.assertEqual([note['event_date'] for note in notes], sorted(note['event_date'] for note in notes))
         self.assertEqual(notes[2]['note_id'], 'meadow-release-2026-11-16')
         # Candidate retrieval intentionally retains in-period non-causal context.

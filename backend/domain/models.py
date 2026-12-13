@@ -11,6 +11,7 @@ class NoteCategory(str, Enum):
     BUDGET_ADJUSTMENT = "budget_adjustment"
     PROMOTION = "promotion"
     TRACKING_INCIDENT = "tracking_incident"
+    EXPERIMENT = "experiment"
 
 
 class CampaignNote(BaseModel):
@@ -25,6 +26,10 @@ class CampaignNote(BaseModel):
     source_reference: str = Field(min_length=1)
     # Structured rule input: context-only events must never become hypotheses.
     live_change: bool = False
+    chunk_id: str | None = None
+    document_title: str | None = None
+    section: str | None = None
+    source_path: str | None = None
 
 
 class DateRange(BaseModel):
@@ -64,6 +69,29 @@ class MetricChange(BaseModel):
 class Citation(BaseModel):
     note_id: str
     source_reference: str
+    chunk_id: str | None = None
+
+
+class EvidenceSearchRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    campaign_id: str = Field(min_length=1)
+    period: DateRange
+    query: str = Field(min_length=1, max_length=2000)
+    top_k: int = Field(default=5, ge=1, le=20)
+
+
+class EvidenceHit(BaseModel):
+    chunk_id: str
+    distance: float
+    note: CampaignNote
+
+
+class EvidenceSearchResponse(BaseModel):
+    campaign_id: str
+    period: DateRange
+    query: str
+    embedding_model: str
+    results: list[EvidenceHit]
 
 
 class Contributor(BaseModel):
@@ -93,3 +121,5 @@ class InvestigationResponse(BaseModel):
     unselected_notes: list[NoteAssessment]
     limitations: list[str]
     alternative_explanations: list[str]
+    evidence_query: str = ""
+    retrieved_chunk_ids: list[str] = Field(default_factory=list)

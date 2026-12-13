@@ -1,10 +1,10 @@
 """Versioned, conservative deterministic rules; no LLM or causal inference."""
 from math import isclose
 
-from .models import InvestigationRequest, InvestigationResponse
-from .rules import landing_page_contributor
-from .notes import select_notes
-from .periods import period_summary
+from backend.domain.models import InvestigationRequest, InvestigationResponse
+from backend.services.rules import landing_page_contributor
+from backend.retrieval.store import search_evidence
+from backend.services.periods import period_summary
 
 
 def metric_change(before: float | None, after: float | None, rate: bool = False) -> dict:
@@ -16,6 +16,10 @@ def metric_change(before: float | None, after: float | None, rate: bool = False)
     }
 
 
+def retrieve_notes(campaign_id, start_date, end_date, query):
+    return [hit.note for hit in search_evidence(campaign_id, start_date, end_date, query, top_k=8)]
+
+
 def investigate(request: InvestigationRequest) -> InvestigationResponse:
     baseline = period_summary(request.campaign_id, request.baseline.start_date, request.baseline.end_date)
     comparison = period_summary(request.campaign_id, request.comparison.start_date, request.comparison.end_date)
@@ -24,13 +28,24 @@ def investigate(request: InvestigationRequest) -> InvestigationResponse:
                 for key, before in baseline[group].items()}
         for group in ("totals", "kpis")
     }
-    notes_by_id = {note.note_id: note for period in (request.baseline, request.comparison)
-                   for note in select_notes(request.campaign_id, period.start_date, period.end_date)}
+    before_conversion = baseline["kpis"]["purchase_conversion_rate"]
+    after_conversion = comparison["kpis"]["purchase_conversion_rate"]
+    query = "Campaign performance changes: landing-page releases, creative experiments, budget changes, promotions and tracking incidents."
+    if before_conversion is not None and after_conversion is not None and after_conversion < before_conversion:
+        query = "Landing-page release purchase form experiment causing lower purchase conversion and ROAS with stable click-through rate."
+    notes_by_id = {}
+    retrieved_chunk_ids = []
+    for period in (request.baseline, request.comparison):
+        for note in retrieve_notes(request.campaign_id, period.start_date, period.end_date, query):
+            if note.chunk_id and note.chunk_id not in retrieved_chunk_ids:
+                retrieved_chunk_ids.append(note.chunk_id)
+            # Keep the best-ranked passage per document for the existing note UI.
+            notes_by_id.setdefault(note.note_id, note)
     notes = sorted(notes_by_id.values(), key=lambda note: (note.event_date, note.note_id))
     limitations = [
         "Observational aggregates and event timing cannot establish causation.",
         "All campaign values and source references are fictional fixtures.",
-        "Notes are retrieved only within the two selected periods; earlier events may have lasting effects.",
+        "Evidence is retrieved semantically from indexed Markdown, up to 8 chunks per selected period; earlier events and lower-ranked passages may be missed. Similarity is not causal evidence.",
         "Rules v1 supports only live landing-page releases at the comparison start with stable CTR and falling purchase conversion and ROAS; absence of a contributor does not exclude other causes.",
     ]
     complete = all(period["days_with_data"] == period["requested_days"] for period in (baseline, comparison))
@@ -84,4 +99,5 @@ def investigate(request: InvestigationRequest) -> InvestigationResponse:
         baseline=baseline, comparison=comparison, changes=changes, summary=summary,
         notes=notes, contributors=contributors, unselected_notes=unselected,
         limitations=limitations, alternative_explanations=alternatives,
+        evidence_query=query, retrieved_chunk_ids=retrieved_chunk_ids,
     )

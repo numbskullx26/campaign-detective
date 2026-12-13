@@ -36,9 +36,15 @@ export type Investigation = {
     reasoning_steps: string[];
     causal_limit: string;
     affected_metrics: string[];
-    citations: { note_id: string; source_reference: string }[];
+    citations: {
+      note_id: string;
+      source_reference: string;
+      chunk_id?: string | null;
+    }[];
   }[];
   unselected_notes: { note_id: string; reason: string }[];
   limitations: string[];
   alternative_explanations: string[];
+  evidence_query?: string;
+  retrieved_chunk_ids?: string[];
 };

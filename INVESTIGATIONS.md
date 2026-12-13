@@ -24,9 +24,12 @@ accepted for descriptive comparison, but disables contributor rules.
 - `summary`: deterministic interpretation of the available KPI pattern.
 - `notes`: deduplicated campaign/date-matched evidence across the two periods,
   sorted by event date and note ID. These are candidates, not all causal evidence.
+- `evidence_query`, `retrieved_chunk_ids`: semantic query and passage provenance
+  from MiniLM/Chroma retrieval, now used instead of the hardcoded note collection.
 - `contributors`: plausible hypotheses with rule ID, affected metrics,
   explanation, ordered `reasoning_steps`, explicit `causal_limit`, and citations
   containing both note ID and source reference.
+  Citations also include the indexed `chunk_id`; see [RETRIEVAL.md](RETRIEVAL.md).
 - `unselected_notes`: candidate note IDs and why the rules did not use them.
 - `limitations`: causal, data-coverage, time-window, and rule-scope limitations.
 - `alternative_explanations`: explicitly unverified hypotheses and data needed
@@ -49,7 +52,7 @@ The first supported rule requires all of the following:
    occurring exactly on the comparison start date.
 
 The result is a plausible post-click contributor, never a causal conclusion.
-The pure rule is in `backend/rules.py`. Its reference reasoning shows CTR at
+The pure rule is in `backend/services/rules.py`. Its reference reasoning shows CTR at
 2.00% → 2.00%, conversion at 10.00% → 5.00%, ROAS at 10.00× → 5.00×,
 and the November 16 release at comparison start. The UI displays these premises
 under “How this conclusion was reached” and separately states that campaign-level
@@ -95,5 +98,5 @@ returning to comparison. Reloading the app restores the default demo selections.
 Run checks:
 
 ```bash
-backend/.venv/bin/python -m unittest discover -s backend -t . -v
+backend/.venv/bin/python -m unittest discover -s backend/tests -t . -v
 ```

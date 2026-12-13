@@ -62,6 +62,18 @@ export function EvidenceNoteDialog({
           <dt className="font-semibold">Source reference</dt>
           <dd className="mt-1">{note.source_reference}</dd>
         </div>
+        {note.chunk_id && (
+          <div>
+            <dt className="font-semibold">Indexed passage</dt>
+            <dd className="mt-1">
+              {note.document_title} · {note.section}
+              <br />
+              {note.chunk_id}
+              <br />
+              {note.source_path}
+            </dd>
+          </div>
+        )}
       </dl>
       <p className="mt-5 text-xs text-[var(--muted)]">
         Fictional seed reference. A recorded event is not proof that it caused a

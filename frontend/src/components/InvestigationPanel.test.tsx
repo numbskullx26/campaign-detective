@@ -83,7 +83,11 @@ const fixture: Investigation = {
         "Campaign-level aggregates cannot prove that the release caused the decline.",
       affected_metrics: ["purchase_conversion_rate"],
       citations: [
-        { note_id: "release-1", source_reference: "fictional:release/1" },
+        {
+          note_id: "release-1",
+          source_reference: "fictional:release/1",
+          chunk_id: "release-1--release-details",
+        },
       ],
     },
   ],
@@ -97,6 +101,10 @@ const fixture: Investigation = {
       description: "A new purchase form was released.",
       source_reference: "fictional:release/1",
       live_change: true,
+      chunk_id: "release-1--release-details",
+      document_title: "Landing-page v2",
+      section: "Release details",
+      source_path: "demo_notes/release.md",
     },
   ],
   unselected_notes: [],
@@ -156,6 +164,7 @@ describe("compact comparison explanation", () => {
     const dialog = screen.getByRole("dialog", { name: "Landing-page v2" });
     expect(dialog.textContent).toContain("A new purchase form was released.");
     expect(dialog.textContent).toContain("fictional:release/1");
+    expect(dialog.textContent).toContain("release-1--release-details");
     fireEvent.click(screen.getByRole("button", { name: "Close source note" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(citation);
@@ -171,30 +180,28 @@ describe("compact comparison explanation", () => {
   it("renders null facts and no supported hypothesis without inventing citations", async () => {
     vi.stubGlobal(
       "fetch",
-      vi
-        .fn()
-        .mockResolvedValue(
-          response({
-            ...fixture,
-            contributors: [],
-            notes: [],
-            baseline: {
-              ...fixture.baseline,
-              kpis: { ...fixture.baseline.kpis, ctr: null },
-            },
-            changes: {
-              ...fixture.changes,
-              kpis: {
-                ...fixture.changes.kpis,
-                ctr: {
-                  absolute: null,
-                  relative_percent: null,
-                  percentage_points: null,
-                },
+      vi.fn().mockResolvedValue(
+        response({
+          ...fixture,
+          contributors: [],
+          notes: [],
+          baseline: {
+            ...fixture.baseline,
+            kpis: { ...fixture.baseline.kpis, ctr: null },
+          },
+          changes: {
+            ...fixture.changes,
+            kpis: {
+              ...fixture.changes.kpis,
+              ctr: {
+                absolute: null,
+                relative_percent: null,
+                percentage_points: null,
               },
             },
-          }),
-        ),
+          },
+        }),
+      ),
     );
     render(
       <MemoryRouter>

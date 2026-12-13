@@ -1,7 +1,7 @@
 """Shared campaign/date retrieval for metrics and investigations."""
 from datetime import date
-from .data import DAILY_DATA
-from .metrics import summarize
+from backend.data.campaigns import DAILY_DATA
+from backend.services.metrics import summarize
 
 
 def period_rows(campaign_id: str, start_date: date, end_date: date) -> list[dict]:

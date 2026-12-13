@@ -23,11 +23,12 @@ remains a future milestone.
 ## Structured campaign notes
 
 Campaign notes now have validated stable IDs, campaign IDs, event dates,
-categories, descriptions, and fictional source references. Nine seeded events
+categories, descriptions, and fictional source references. Ten seeded events
 include plausible contributors and distractors across campaigns and dates.
 The metrics API retrieves date/campaign-matched candidates and the chart displays
 their context. See [NOTES.md](NOTES.md) for schema and selection fixtures.
-Relevance ranking and generated explanations remain future work.
+Semantic retrieval and deterministic explanations are described below;
+LLM-generated prose remains future work.
 
 ## Deterministic investigations
 
@@ -52,7 +53,7 @@ only on an explicit button click, and leaving that page cancels pending requests
 
 The landing-page rule now returns an ordered numeric reasoning chain and an
 explicit causal limitation alongside each contributor and its citation. Pure
-rules in `backend/rules.py` provide reference behavior without an LLM. The
+rules in `backend/services/rules.py` provide reference behavior without an LLM. The
 investigation page displays observed metrics, inference, source evidence, and
 what campaign-level aggregates cannot establish. Rule policy version is 1.1.
 
@@ -63,3 +64,20 @@ from contributor hypotheses. It fetches the existing investigation endpoint on
 an explicit click, shows summary and expandable limitations, and opens cited
 source notes in a modal. Full reasoning remains on the dedicated investigation
 page so the comparison workspace stays focused.
+
+## Persistent evidence retrieval
+
+Ten dated Markdown notes replace the Python hardcoded note collection.
+MiniLM (`all-MiniLM-L6-v2`) embeds stable section chunks into persistent Chroma.
+`POST /api/evidence/search` enforces campaign and inclusive date filters during
+retrieval. Investigations now use retrieved passages and expose chunk-level
+citations, while keeping arithmetic and explanation rules deterministic.
+See [RETRIEVAL.md](RETRIEVAL.md) for the index command and verification.
+
+## Backend organization
+
+Backend code is grouped into `api` (HTTP routes), `domain` (contracts), `services`
+(calculations and reasoning), `retrieval` (ingestion/embeddings/storage), `data`
+(campaign seeds and Markdown notes), `core` (configuration), `cli` (maintenance),
+and `tests`. The server entry point remains `backend.main:app`. See
+[backend/README.md](backend/README.md) for the directory tree and updated commands.

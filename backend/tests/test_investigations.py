@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 from fastapi.testclient import TestClient
 from backend.main import app
-from backend.investigations import metric_change
+from backend.services.investigations import metric_change
 
 client = TestClient(app)
 
@@ -13,6 +13,13 @@ def payload(campaign="meadow-launch", start="2026-11-01", end="2026-11-15", comp
 
 
 class InvestigationTests(unittest.TestCase):
+    def setUp(self):
+        # Fast rule/API unit tests use the Markdown corpus; real MiniLM/Chroma
+        # integration is exercised separately by backend.cli.verify_retrieval.
+        from backend.services.notes import select_notes
+        mock = patch('backend.services.investigations.retrieve_notes', side_effect=lambda c, s, e, q: select_notes(c, s, e))
+        mock.start()
+        self.addCleanup(mock.stop)
     def investigate(self, body=None):
         response = client.post('/api/investigations', json=body or payload())
         self.assertEqual(response.status_code, 200, response.text)
@@ -35,7 +42,7 @@ class InvestigationTests(unittest.TestCase):
         self.assertIn('2.00% to 2.00%', data['contributors'][0]['reasoning_steps'][0])
         self.assertIn('Campaign-level aggregates cannot prove', data['contributors'][0]['causal_limit'])
         citation = data['contributors'][0]['citations'][0]
-        self.assertEqual(citation, {'note_id': 'meadow-release-2026-11-16', 'source_reference': 'fictional:deployment-log/MEADOW-124'})
+        self.assertEqual(citation, {'note_id': 'meadow-release-2026-11-16', 'source_reference': 'fictional:deployment-log/MEADOW-124', 'chunk_id': 'meadow-release-2026-11-16--release-details'})
         notes = {note['note_id']: note for note in data['notes']}
         for contributor in data['contributors']:
             for cite in contributor['citations']:
@@ -57,7 +64,7 @@ class InvestigationTests(unittest.TestCase):
     def test_stable_campaign_has_no_contributors(self):
         data = self.investigate(payload(campaign='atlas-evergreen'))
         self.assertEqual(data['contributors'], [])
-        self.assertEqual(len(data['notes']), 3)
+        self.assertEqual(len(data['notes']), 4)
         self.assertEqual(data['alternative_explanations'], [])
 
     def test_overlap_and_reversed_period_order_disable_rules(self):
@@ -91,16 +98,16 @@ class InvestigationTests(unittest.TestCase):
         self.assertEqual(metric_change(None, 2, True), {'absolute': None, 'relative_percent': None, 'percentage_points': None})
 
     def test_missing_evidence_never_invents_citations(self):
-        with patch('backend.investigations.select_notes', return_value=[]):
+        with patch('backend.services.investigations.retrieve_notes', return_value=[]):
             data = self.investigate()
         self.assertEqual(data['notes'], [])
         self.assertEqual(data['contributors'], [])
         self.assertTrue(data['alternative_explanations'])
 
     def test_context_only_release_does_not_trigger_rule(self):
-        from backend.notes import CAMPAIGN_NOTES
+        from backend.services.notes import CAMPAIGN_NOTES
         release = next(note for note in CAMPAIGN_NOTES if note.note_id == 'meadow-release-2026-11-16')
-        with patch('backend.investigations.select_notes', return_value=[release.model_copy(update={'live_change': False})]):
+        with patch('backend.services.investigations.retrieve_notes', return_value=[release.model_copy(update={'live_change': False})]):
             data = self.investigate()
         self.assertEqual(data['contributors'], [])
         self.assertEqual(len(data['notes']), 1)

@@ -63,7 +63,7 @@ Run the API regression checks from the repository root:
 
 ```bash
 backend/.venv/bin/python -m pip install -r backend/requirements-dev.txt
-backend/.venv/bin/python -m unittest backend.test_metrics -v
+backend/.venv/bin/python -m unittest backend.tests.test_metrics -v
 ```
 
 Notes now use a structured collection rather than a single release constant.

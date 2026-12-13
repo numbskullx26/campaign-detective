@@ -2,8 +2,8 @@
 import unittest
 from fastapi.testclient import TestClient
 from backend.main import app
-from backend.metrics import summarize
-from backend.data import DAILY_DATA
+from backend.services.metrics import summarize
+from backend.data.campaigns import DAILY_DATA
 
 client = TestClient(app)
 
@@ -37,7 +37,7 @@ class MetricsTests(unittest.TestCase):
         data = self.period(campaign='atlas-evergreen', end='2026-11-30')
         self.assertEqual(data['totals'], {'impressions': 240000, 'clicks': 4800, 'spend': 2400, 'purchases': 240, 'attributed_revenue': 19200})
         self.assertEqual(data['kpis'], {'ctr': .02, 'purchase_conversion_rate': .05, 'cpa': 10, 'roas': 8})
-        self.assertEqual(len(data['notes']), 3)
+        self.assertEqual(len(data['notes']), 4)
         self.assertTrue(all(note['campaign_id'] == 'atlas-evergreen' for note in data['notes']))
         full = self.period(end='2026-11-30')
         self.assertEqual(full['totals'], {'impressions': 600000, 'clicks': 12000, 'spend': 6000, 'purchases': 900, 'attributed_revenue': 45000})

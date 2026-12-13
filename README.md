@@ -1,5 +1,8 @@
 # Campaign Detective
 
+Backend organization, dependency boundaries, and current maintenance commands
+are described in [backend/README.md](backend/README.md).
+
 Milestone 1 is a working scaffold for Campaign Detective. It includes a React + TypeScript + Vite frontend and a FastAPI backend. The frontend calls the backend health endpoint through Vite's development proxy and displays the actual response status.
 
 ## Prerequisites (macOS)
@@ -25,6 +28,7 @@ python3 -m venv backend/.venv
 source backend/.venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r backend/requirements.txt
+python -m backend.cli.index_notes
 deactivate
 
 cd frontend
@@ -97,8 +101,11 @@ for daily trends. Select a campaign and two inclusive date ranges, or click
 **Load demo** to restore the known landing-page scenario. See [DEMO.md](DEMO.md)
 for exact expected totals, API examples, and the regression test command.
 
-Campaign notes are modeled in `backend/models.py` and seeded/retrieved in
-`backend/notes.py`. See [NOTES.md](NOTES.md) for the schema, realistic event
+Campaign notes are modeled in `backend/domain/models.py`, authored in
+`backend/data/notes/*.md`, and indexed using MiniLM and persistent Chroma.
+Run `python -m backend.cli.index_notes` from the project root before investigating.
+See [RETRIEVAL.md](RETRIEVAL.md) for setup, the evidence-search endpoint,
+synchronization behavior, and real-model verification. See [NOTES.md](NOTES.md) for the schema, realistic event
 fixtures, source-reference behavior, and the complete backend test command.
 
 The backend also offers `POST /api/investigations` for deterministic comparisons

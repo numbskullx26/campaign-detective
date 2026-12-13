@@ -2,7 +2,7 @@
 from datetime import date
 from math import isclose
 
-from .models import CampaignNote, NoteCategory
+from backend.domain.models import CampaignNote, NoteCategory
 
 CTR_RELATIVE_TOLERANCE = 0.05
 CAUSAL_LIMIT = "Campaign-level aggregates cannot prove that the landing-page release caused the decline. A controlled experiment or additional funnel-level evidence is needed to evaluate causality."
@@ -37,5 +37,6 @@ def landing_page_contributor(before: dict, after: dict, note: CampaignNote,
         "reasoning_steps": reasoning,
         "causal_limit": CAUSAL_LIMIT,
         "affected_metrics": ["purchase_conversion_rate", "roas"],
-        "citations": [{"note_id": note.note_id, "source_reference": note.source_reference}],
+        "citations": [{"note_id": note.note_id, "source_reference": note.source_reference,
+                       "chunk_id": note.chunk_id}],
     }

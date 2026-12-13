@@ -19,10 +19,15 @@ export type CampaignNote = {
     | "creative_change"
     | "budget_adjustment"
     | "promotion"
-    | "tracking_incident";
+    | "tracking_incident"
+    | "experiment";
   description: string;
   source_reference: string;
   live_change: boolean;
+  chunk_id?: string | null;
+  document_title?: string | null;
+  section?: string | null;
+  source_path?: string | null;
 };
 export type Metrics = {
   campaign_id: string;

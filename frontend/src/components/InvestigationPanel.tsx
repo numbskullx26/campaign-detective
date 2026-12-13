@@ -82,6 +82,26 @@ export function InvestigationPanel(selection: InvestigationSelection) {
       )}
       {result && (
         <div className="mt-6 space-y-6">
+          {result.retrieved_chunk_ids && (
+            <details className="rounded-xl border border-[var(--border)] p-4 text-xs text-[var(--muted)]">
+              <summary className="cursor-pointer font-semibold">
+                Retrieved evidence ({result.retrieved_chunk_ids.length}{" "}
+                passages)
+              </summary>
+              <p className="mt-3 leading-6">
+                Semantic query: {result.evidence_query}
+              </p>
+              <ul className="mt-2 space-y-1 break-all">
+                {result.retrieved_chunk_ids.map((id) => (
+                  <li key={id}>{id}</li>
+                ))}
+              </ul>
+              <p className="mt-3">
+                Search is restricted to this campaign and each selected date
+                range. Similarity is not proof of causation.
+              </p>
+            </details>
+          )}
           <div className="rounded-xl bg-[var(--accent-soft)] p-5">
             <p className="eyebrow">
               Observed pattern · Rules {result.rule_version}
@@ -234,6 +254,12 @@ export function InvestigationPanel(selection: InvestigationSelection) {
                 <p className="mt-2 break-all text-xs text-[var(--muted)]">
                   {note.note_id} · Source: {note.source_reference}
                 </p>
+                {note.chunk_id && (
+                  <p className="mt-2 break-all text-xs text-[var(--muted)]">
+                    Passage: {note.chunk_id} · {note.document_title} /{" "}
+                    {note.section} · {note.source_path}
+                  </p>
+                )}
                 {result.unselected_notes
                   .filter((item) => item.note_id === note.note_id)
                   .map((item) => (
