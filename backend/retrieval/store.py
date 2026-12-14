@@ -5,11 +5,12 @@ import hashlib
 import json
 from pathlib import Path
 
+from backend.data.datasets import upload_id
 from backend.retrieval.documents import load_chunks
 from backend.domain.models import CampaignNote, EvidenceHit
 
 from backend.core.config import COLLECTION_NAME, CORPUS, DEMO_NOTES_DIR, MODEL_NAME, MODEL_REVISION, storage_path
-from backend.retrieval.embeddings import embed
+from backend.retrieval.embeddings import TextTooLong, embed
 
 
 class RetrievalUnavailable(RuntimeError):
@@ -23,9 +24,9 @@ def client_for(path: str):
     return chromadb.PersistentClient(path=path, settings=Settings(anonymized_telemetry=False))
 
 
-def filter_metadata(campaign_id: str, start_date: date, end_date: date) -> dict:
+def filter_metadata(campaign_id: str, start_date: date, end_date: date, corpus: str = CORPUS) -> dict:
     return {"$and": [
-        {"corpus": {"$eq": CORPUS}},
+        {"corpus": {"$eq": corpus}},
         {"campaign_id": {"$eq": campaign_id}},
         {"event_day": {"$gte": start_date.toordinal()}},
         {"event_day": {"$lte": end_date.toordinal()}},
@@ -34,14 +35,18 @@ def filter_metadata(campaign_id: str, start_date: date, end_date: date) -> dict:
 
 def index_notes(directory: Path = DEMO_NOTES_DIR, path: Path | None = None) -> dict:
     chunks = load_chunks(directory)  # Validate every source before touching the index.
-    collection = client_for(str((path or storage_path()).resolve())).get_or_create_collection(
-        COLLECTION_NAME, embedding_function=None,
+    return sync_chunks(chunks, path or storage_path(), COLLECTION_NAME, CORPUS)
+
+
+def sync_chunks(chunks: list[CampaignNote], path: Path, collection_name: str, corpus: str) -> dict:
+    collection = client_for(str(path.resolve())).get_or_create_collection(
+        collection_name, embedding_function=None,
         configuration={"hnsw": {"space": "cosine"}},
         metadata={"embedding_model": MODEL_NAME, "embedding_revision": MODEL_REVISION, "ready": False},
     )
     if collection.metadata.get("embedding_model") != MODEL_NAME:
         raise ValueError("Collection embedding model does not match MiniLM.")
-    existing = collection.get(where={"corpus": CORPUS}, include=["metadatas"])
+    existing = collection.get(where={"corpus": corpus}, include=["metadatas"])
     old = dict(zip(existing["ids"], existing["metadatas"]))
     ids = {note.chunk_id for note in chunks}
     documents, metadata, changed_ids = [], [], []
@@ -53,19 +58,27 @@ def index_notes(directory: Path = DEMO_NOTES_DIR, path: Path | None = None) -> d
             continue
         documents.append(f"{note.document_title}\n{note.section}\n{note.description}")
         metadata.append({**values, "event_day": note.event_date.toordinal(),
-                         "corpus": CORPUS, "fingerprint": fingerprint})
+                         "corpus": corpus, "fingerprint": fingerprint})
         changed_ids.append(note.chunk_id)
-    embeddings = embed(documents) if documents else []
+    embeddings = []
+    for offset in range(0, len(documents), 128):
+        batch = slice(offset, offset + 128)
+        try:
+            embeddings.extend(embed(documents[batch]))
+        except TextTooLong as exc:
+            filename = metadata[offset + exc.index]["source_path"]
+            raise ValueError(f"{filename}: {exc}") from exc
     mutable_metadata = {key: value for key, value in collection.metadata.items() if not key.startswith('hnsw:')}
     mutable_metadata['embedding_revision'] = MODEL_REVISION
     collection.modify(metadata={**mutable_metadata, "ready": False})
-    if changed_ids:
-        collection.upsert(ids=changed_ids, embeddings=embeddings, documents=documents, metadatas=metadata)
+    for offset in range(0, len(documents), 128):
+        batch = slice(offset, offset + 128)
+        collection.upsert(ids=changed_ids[batch], embeddings=embeddings[batch], documents=documents[batch], metadatas=metadata[batch])
     obsolete = sorted(set(old) - ids)
     if obsolete:
-        collection.delete(ids=obsolete)  # Only IDs previously owned by this demo corpus.
+        collection.delete(ids=obsolete)  # Only IDs previously owned by this corpus.
     collection.modify(metadata={**mutable_metadata, "ready": True})
-    return {"embedding_model": MODEL_NAME, "storage_path": str((path or storage_path()).resolve()),
+    return {"embedding_model": MODEL_NAME, "storage_path": str(path.resolve()),
             "indexed_chunks": len(chunks), "upserted": len(changed_ids),
             "removed_chunk_ids": obsolete, "chunk_ids": sorted(ids)}
 
@@ -78,10 +91,12 @@ def search_evidence(campaign_id: str, start_date: date, end_date: date,
         path = storage_path()
         if not path.is_dir():
             raise RetrievalUnavailable("Evidence index missing. Run: python -m backend.cli.index_notes")
-        collection = client_for(str(path)).get_collection(COLLECTION_NAME, embedding_function=None)
+        dataset_id = upload_id(campaign_id)
+        collection_name = f"upload_{dataset_id}" if dataset_id else COLLECTION_NAME
+        collection = client_for(str(path)).get_collection(collection_name, embedding_function=None)
         if collection.metadata.get("embedding_model") != MODEL_NAME or collection.metadata.get("embedding_revision") != MODEL_REVISION or not collection.metadata.get("ready"):
             raise RetrievalUnavailable("Evidence index is not ready. Run: python -m backend.cli.index_notes")
-        where = filter_metadata(campaign_id, start_date, end_date)
+        where = filter_metadata(campaign_id, start_date, end_date, dataset_id or CORPUS)
         candidates = collection.get(where=where, include=[])["ids"]
         if not candidates:
             return []

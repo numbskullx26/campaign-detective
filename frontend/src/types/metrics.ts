@@ -1,4 +1,12 @@
-export type Campaign = { id: string; name: string; currency: string };
+export type Campaign = {
+  id: string;
+  name: string;
+  currency: string;
+  dataset_id: string;
+  dataset_name: string;
+  source_campaign_id: string;
+  data_range: Period;
+};
 export type Period = { start: string; end: string };
 export type KPIKey = "ctr" | "purchase_conversion_rate" | "cpa" | "roas";
 export type KPIs = Record<KPIKey, number | null>;
@@ -15,6 +23,7 @@ export type CampaignNote = {
   note_id: string;
   campaign_id: string;
   category:
+    | "general"
     | "landing_page_release"
     | "creative_change"
     | "budget_adjustment"

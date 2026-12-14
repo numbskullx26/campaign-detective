@@ -13,6 +13,8 @@ const CampaignDashboard = lazy(() =>
 );
 const InvestigationPage = lazy(() => import("./pages/InvestigationPage"));
 
+const DataLibrary = lazy(() => import("./pages/DataLibrary"));
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -39,6 +41,7 @@ export default function App() {
                 >
                   <Routes>
                     <Route path="/" element={<HomePage />} />
+                    <Route path="/data" element={<DataLibrary />} />
                     <Route path="/compare" element={<CampaignDashboard />} />
                     <Route
                       path="/investigate"

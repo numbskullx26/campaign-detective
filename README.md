@@ -3,7 +3,7 @@
 Backend organization, dependency boundaries, and current maintenance commands
 are described in [backend/README.md](backend/README.md).
 
-Milestone 1 is a working scaffold for Campaign Detective. It includes a React + TypeScript + Vite frontend and a FastAPI backend. The frontend calls the backend health endpoint through Vite's development proxy and displays the actual response status.
+Campaign Detective compares campaign performance across two periods and explains plausible contributors using cited campaign notes. Use the seeded Meadow and Atlas campaigns or import daily metrics and dated notes in **Data library**.
 
 ## Prerequisites (macOS)
 
@@ -12,10 +12,10 @@ Install the command-line tools, Homebrew, Node.js, and Python if they are not al
 ```bash
 xcode-select --install
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-brew install node python
+brew install node python@3.13
 ```
 
-The scaffold expects Node.js 20 or newer and Python 3.11 or newer.
+Use Node.js 22.12 or newer and Python 3.11 or newer (tested with Python 3.13).
 
 ## One-time setup
 
@@ -24,7 +24,7 @@ From the repository root:
 ```bash
 cd /Users/indrajeet/Projects/campaign-detective
 
-python3 -m venv backend/.venv
+python3.13 -m venv backend/.venv
 source backend/.venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r backend/requirements.txt
@@ -32,7 +32,7 @@ python -m backend.cli.index_notes
 deactivate
 
 cd frontend
-npm install
+npm ci
 cd ..
 ```
 
@@ -78,6 +78,89 @@ curl --fail http://127.0.0.1:8000/api/health
 
 The expected response is `{"status":"ok"}`.
 
+## Import metrics and notes
+
+Open **Data library** in the main navigation. Download the CSV and either or both note
+templates, enter a dataset name, select the files together, and click **Import dataset**.
+Each campaign in the saved dataset has a **Compare** link. Its date range is split
+into two adjacent periods when possible. Adjust the dates or use **Investigate**
+beneath the KPI cards. A one-day campaign can be browsed, but a before/after
+investigation requires two non-overlapping periods with complete daily data.
+
+The CSV is UTF-8, up to 5 MiB. Supply the seven columns below, one row per
+campaign per calendar day. Counts are non-negative integers. Spend and revenue
+are finite non-negative USD amounts. Campaign IDs can be reused across datasets.
+
+```csv
+date,campaign_id,impressions,clicks,spend,purchases,attributed_revenue
+2026-12-01,coastal-launch,10000,200,100,20,1000
+2026-12-02,coastal-launch,10000,200,100,20,1000
+2026-12-03,coastal-launch,10000,200,100,10,500
+2026-12-04,coastal-launch,10000,200,100,10,500
+```
+
+Each UTF-8 Markdown or text note starts with YAML metadata and ends with the
+actual evidence. Supply an explicit `campaign_id`, `event_date`, and `title`.
+The campaign must appear in this CSV and the date must fall within that campaign’s
+inclusive date range. Up to 40 notes of 256 KiB each can accompany an import.
+
+```text
+---
+campaign_id: coastal-launch
+event_date: "2026-12-03"
+title: Coastal checkout release
+category: landing_page_release
+live_change: true
+source_reference: deployment/COAST-17
+---
+
+The landing-page release added a required address field to the purchase form.
+```
+
+Both formats support plain paragraphs. Markdown level-two headings label passages.
+Optional fields include `note_id`, `source_reference` (defaults to filename),
+`category` (defaults to `general`), and `live_change` (defaults to false).
+Mark actual changes as live to make them eligible for hypotheses. The UI identifies
+invalid CSV rows and named note files. An invalid batch leaves the library intact.
+The working [CSV](frontend/public/templates/campaign.csv), [Markdown](frontend/public/templates/release.md),
+and [text](frontend/public/templates/budget.txt) examples are also available in the repository.
+
+FastAPI accepts multipart `POST /api/datasets` with `name`, `metrics` (one CSV)
+and optional repeated `notes` files. `GET /api/datasets` lists datasets and their
+campaigns. Use the returned campaign `id` in the metrics and investigation APIs.
+Each import gets a unique dataset identity and a separate Chroma collection.
+SQLite stores its catalog, metrics and note passages under `backend/.chroma/uploads.sqlite3`.
+Keep the entire storage directory between restarts. To use another directory,
+set `CAMPAIGN_CHROMA_PATH` to the same absolute path for indexing and startup.
+Rerunning the demo indexer only synchronizes the demo collection.
+
+## Expected Meadow demo
+
+On **Compare**, choose **Load demo**. Baseline is November 1–15, 2026 and
+comparison is November 16–30, 2026. Each period has 300,000 impressions,
+6,000 clicks, and $3,000 spend.
+
+| Metric | Baseline | Comparison |
+| --- | ---: | ---: |
+| Purchases | 600 | 300 |
+| Attributed revenue | $30,000 | $15,000 |
+| CTR | 2% | 2% |
+| Purchase conversion | 10% | 5% |
+| CPA | $5 | $10 |
+| ROAS | 10× | 5× |
+
+Ask “Could the landing-page release explain the change in purchase conversion?”
+and click **Investigate**. The expected citation is
+`meadow-release-2026-11-16--release-details`. Open it to read the November 16
+release note. Timing makes the release a plausible contributor. The note and the
+campaign totals alone cannot establish causality. Ollama’s wording can vary.
+
+For the uploaded CSV example, compare December 1–2 with December 3–4. Purchases
+fall from 40 to 20 at the same spend, and the checkout release is dated December 3.
+An explicit question needs a retrieved live-event passage with cosine similarity
+of at least 0.40. This is a relevance heuristic. An unrelated question can return
+`insufficient_evidence` with the measured changes still available.
+
 ## Frontend structure and styling
 
 `src/App.tsx` composes the page, theme provider, and shared motion settings.
@@ -113,8 +196,8 @@ and cited contributor hypotheses. See [INVESTIGATIONS.md](INVESTIGATIONS.md)
 for a runnable curl example and the rule policy. Explore API schemas at
 `http://127.0.0.1:8000/docs` while the backend runs.
 
-The app has three routes: `/` is the introductory homepage, `/compare` contains
-filters, KPI cards and trends, and `/investigate` contains the investigation UI.
+The app has four routes: `/` is the introductory homepage, `/compare` contains
+filters, KPI cards and trends, `/investigate` runs the rule-based investigation, and `/data` contains the data library.
 The header and homepage cards link to each workspace. The comparison page's
 **Investigate this comparison** link carries the current campaign/date selection
 to the investigation page. Click **Investigate changes** there to run the API.

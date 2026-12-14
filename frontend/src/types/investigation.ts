@@ -52,6 +52,7 @@ export type Investigation = {
 export type ModelInvestigation = {
   status:
     | "complete"
+    | "insufficient_evidence"
     | "no_evidence"
     | "model_unavailable"
     | "invalid_model_response"

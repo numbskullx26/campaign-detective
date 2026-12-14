@@ -24,6 +24,7 @@ export function Header() {
           ["/", "Home"],
           ["/compare", "Compare"],
           ["/investigate", "Investigate"],
+          ["/data", "Data library"],
         ].map(([to, label]) => (
           <NavLink
             end={to === "/"}

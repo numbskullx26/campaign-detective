@@ -13,7 +13,7 @@ export function CampaignDashboard() {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const {
     campaignId,
-    setCampaignId,
+    selectCampaign,
     baseline,
     setBaseline,
     comparison,
@@ -82,9 +82,8 @@ export function CampaignDashboard() {
             See what changed.
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-6 text-[var(--muted)]">
-            Compare two periods of fictional campaign data. Start with the
-            landing-page demo to see stable engagement and a changing purchase
-            funnel.
+            Choose a campaign from your library or load the Meadow demo to
+            explore its purchase funnel.
           </p>
         </div>
         <button
@@ -102,7 +101,7 @@ export function CampaignDashboard() {
       <ComparisonFilters
         campaigns={campaigns}
         campaignId={campaignId}
-        onCampaign={setCampaignId}
+        onCampaign={selectCampaign}
         baseline={baseline}
         comparison={comparison}
         onBaseline={setBaseline}
@@ -149,8 +148,8 @@ export function CampaignDashboard() {
             <div>
               <h2 className="font-semibold">Rule-based investigation</h2>
               <p className="mt-2 text-sm text-[var(--muted)]">
-                Review the same periods against the demo rules, including
-                their reasoning, limitations, and alternative explanations.
+                Review the same periods against the demo rules, including their
+                reasoning, limitations, and alternative explanations.
               </p>
             </div>
             <Link to="/investigate" className="primary-button">

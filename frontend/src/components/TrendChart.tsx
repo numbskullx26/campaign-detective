@@ -59,7 +59,7 @@ export function TrendChart({
             The daily picture
           </h2>
           <p className="mt-1 text-xs text-[var(--muted)]">
-            Actual dates · gaps have no seeded data · null values are
+            Actual dates · gaps have no daily data · null values are
             unavailable
           </p>
         </div>

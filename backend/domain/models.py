@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class NoteCategory(str, Enum):
+    GENERAL = "general"
     LANDING_PAGE_RELEASE = "landing_page_release"
     CREATIVE_CHANGE = "creative_change"
     BUDGET_ADJUSTMENT = "budget_adjustment"

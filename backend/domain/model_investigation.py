@@ -24,7 +24,7 @@ class Interpretation(BaseModel):
 
 class ModelInvestigationResponse(Interpretation):
     campaign_id: str
-    status: Literal["complete", "no_evidence", "model_unavailable", "invalid_model_response", "insufficient_data"]
+    status: Literal["complete", "no_evidence", "insufficient_evidence", "model_unavailable", "invalid_model_response", "insufficient_data"]
     baseline: PeriodSummary
     comparison: PeriodSummary
     observed_changes: dict[str, MetricChange]

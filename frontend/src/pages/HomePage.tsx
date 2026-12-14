@@ -42,8 +42,10 @@ export default function HomePage() {
         </Link>
       </section>
       <p className="mt-6 text-center text-xs text-[var(--muted)]">
-        Try the fictional Meadow demo: stable click-through, falling purchase
-        conversion, and a landing-page release to investigate.
+        Have campaign data of your own?{" "}
+        <Link to="/data" className="font-medium text-[var(--accent)] underline">
+          Import metrics and notes
+        </Link>
       </p>
     </>
   );

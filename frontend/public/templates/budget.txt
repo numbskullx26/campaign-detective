@@ -1,0 +1,9 @@
+---
+campaign_id: coastal-launch
+event_date: "2026-12-02"
+title: December budget review
+category: budget_adjustment
+live_change: false
+---
+
+The team reviewed the December budget. The daily spending limit stayed the same.

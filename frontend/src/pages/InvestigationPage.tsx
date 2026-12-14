@@ -4,7 +4,7 @@ import { useComparison } from "../context/ComparisonContext";
 import { InvestigationPanel } from "../components/InvestigationPanel";
 
 export default function InvestigationPage() {
-  const { campaignId, baseline, comparison } = useComparison();
+  const { campaignId, campaignLabel, baseline, comparison } = useComparison();
   const valid =
     baseline.start &&
     baseline.end &&
@@ -27,7 +27,7 @@ export default function InvestigationPage() {
       <div className="spotlight-card flex flex-wrap items-center justify-between gap-4 p-5">
         <div>
           <p className="text-xs text-[var(--muted)]">Selected campaign</p>
-          <p className="mt-1 font-medium">{campaignId}</p>
+          <p className="mt-1 font-medium">{campaignLabel ?? campaignId}</p>
           <p className="mt-2 text-xs text-[var(--muted)]">
             {baseline.start || "Choose start"} – {baseline.end || "Choose end"}{" "}
             compared with {comparison.start || "Choose start"} –{" "}

@@ -15,7 +15,7 @@ class NotesTests(unittest.TestCase):
     def test_seed_integrity(self):
         self.assertEqual(len(CAMPAIGN_NOTES), 10)
         self.assertEqual(len({note.note_id for note in CAMPAIGN_NOTES}), 10)
-        self.assertEqual({note.category for note in CAMPAIGN_NOTES}, set(NoteCategory))
+        self.assertEqual({note.category for note in CAMPAIGN_NOTES}, set(NoteCategory) - {NoteCategory.GENERAL})
         campaign_ids = {campaign['id'] for campaign in CAMPAIGNS}
         self.assertTrue(all(note.campaign_id in campaign_ids for note in CAMPAIGN_NOTES))
         self.assertTrue(all(note.source_reference.startswith('fictional:') for note in CAMPAIGN_NOTES))

@@ -192,3 +192,40 @@ a {
   max-height: 100dvh;
   border-radius: 0;
 }
+
+.file-field {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1rem;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: var(--inset);
+}
+.file-field span {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.file-field svg {
+  color: var(--accent);
+}
+.file-field small {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.file-field input {
+  max-width: 100%;
+  font-size: 0.75rem;
+}
+.file-field input::file-selector-button {
+  margin-right: 0.6rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 7px;
+  cursor: pointer;
+}

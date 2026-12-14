@@ -17,7 +17,9 @@ class MetricsTests(unittest.TestCase):
     def test_seed_and_catalog(self):
         self.assertEqual(len(DAILY_DATA), 60)
         self.assertEqual(len({(row['campaign_id'], row['date']) for row in DAILY_DATA}), 60)
-        self.assertEqual(len(client.get('/api/campaigns').json()['campaigns']), 2)
+        catalog = client.get('/api/campaigns').json()['campaigns']
+        self.assertEqual({c["id"] for c in catalog if c["dataset_id"] == "demo"},
+                         {"meadow-launch", "atlas-evergreen"})
         self.assertEqual(client.get('/api/health').json(), {'status': 'ok'})
 
     def test_demo_baseline_exact(self):

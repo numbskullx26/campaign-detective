@@ -2,7 +2,7 @@ import type { Campaign, Period } from "../types/metrics";
 type Props = {
   campaigns: Campaign[];
   campaignId: string;
-  onCampaign: (id: string) => void;
+  onCampaign: (campaign: Campaign) => void;
   baseline: Period;
   comparison: Period;
   onBaseline: (period: Period) => void;
@@ -17,6 +17,7 @@ export function ComparisonFilters({
   onBaseline,
   onComparison,
 }: Props) {
+  const range = campaigns.find((c) => c.id === campaignId)?.data_range;
   return (
     <section
       className="spotlight-card grid gap-6 p-6 lg:grid-cols-[1fr_1fr_1fr]"
@@ -27,16 +28,27 @@ export function ComparisonFilters({
         <select
           className="filter-input mt-3"
           value={campaignId}
-          onChange={(event) => onCampaign(event.target.value)}
+          onChange={(event) => {
+            const campaign = campaigns.find(
+              (item) => item.id === event.target.value,
+            );
+            if (campaign) onCampaign(campaign);
+          }}
         >
           {campaigns.map((campaign) => (
             <option key={campaign.id} value={campaign.id}>
+              {campaign.dataset_name ? campaign.dataset_name + " · " : ""}
               {campaign.name}
             </option>
           ))}
         </select>
         <span className="mt-2 block text-xs text-[var(--muted)]">
-          Fictional data · Nov 1–30, 2026 · USD
+          {range && (
+            <>
+              {range.start} – {range.end} ·{" "}
+            </>
+          )}
+          USD
         </span>
       </label>
       {[

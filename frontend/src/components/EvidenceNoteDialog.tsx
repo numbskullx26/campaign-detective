@@ -82,8 +82,8 @@ export function EvidenceNoteDialog({
         )}
       </dl>
       <p className="mt-5 text-xs text-[var(--muted)]">
-        Fictional seed reference. A recorded event is not proof that it caused a
-        metric change.
+        Use this dated excerpt to assess how well the hypothesis fits the
+        recorded event.
       </p>
     </dialog>
   );

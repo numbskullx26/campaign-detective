@@ -1,0 +1,10 @@
+---
+campaign_id: harbor-autumn
+event_date: "2026-10-04"
+title: Budget review
+category: budget_adjustment
+live_change: false
+source_reference: harbor-budget-104
+---
+
+The marketing team reviewed the daily budget and kept it at $100. No budget adjustment was launched.

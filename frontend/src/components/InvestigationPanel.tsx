@@ -231,7 +231,7 @@ export function InvestigationPanel(selection: InvestigationSelection) {
           <div>
             <h3 className="font-semibold">Campaign evidence</h3>
             <p className="mt-1 text-xs text-[var(--muted)]">
-              All sources below are fictional seed references.
+              Sources are scoped to the selected campaign and periods.
             </p>
             {result.notes.length === 0 && (
               <p className="mt-3 text-sm text-[var(--muted)]">

@@ -1,0 +1,5 @@
+date,campaign_id,impressions,clicks,spend,purchases,attributed_revenue
+2026-12-01,coastal-launch,10000,200,100,20,1000
+2026-12-02,coastal-launch,10000,200,100,20,1000
+2026-12-03,coastal-launch,10000,200,100,10,500
+2026-12-04,coastal-launch,10000,200,100,10,500

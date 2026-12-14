@@ -21,6 +21,8 @@ function format(value: number | null, key: KPIKey) {
 
 const messages = {
   complete: "",
+  insufficient_evidence:
+    "The retrieved notes provide insufficient evidence for this question. Try a question about a documented event.",
   no_evidence: "No indexed excerpts match this campaign and these periods.",
   model_unavailable:
     "Ollama is unavailable. Your measured changes are ready. You can retry the investigation.",

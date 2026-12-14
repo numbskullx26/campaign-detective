@@ -1,9 +1,11 @@
 from fastapi import APIRouter
-from backend.data.campaigns import CAMPAIGNS
+from backend.data.datasets import campaigns as list_campaigns
 
 router = APIRouter(tags=["campaigns"])
 
 
 @router.get("/campaigns")
 async def campaigns() -> dict:
-    return {"campaigns": CAMPAIGNS, "data_range": {"start": "2026-11-01", "end": "2026-11-30"}}
+    catalog = list_campaigns()
+    return {"campaigns": catalog, "data_range": {"start": min(c["data_range"]["start"] for c in catalog),
+                                                 "end": max(c["data_range"]["end"] for c in catalog)}}

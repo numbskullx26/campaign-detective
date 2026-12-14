@@ -44,7 +44,7 @@ def investigate(request: InvestigationRequest) -> InvestigationResponse:
     notes = sorted(notes_by_id.values(), key=lambda note: (note.event_date, note.note_id))
     limitations = [
         "Observational aggregates and event timing cannot establish causation.",
-        "All campaign values and source references are fictional fixtures.",
+        "Conclusions depend on the completeness and accuracy of the daily data and campaign notes.",
         "Evidence is retrieved semantically from indexed Markdown, up to 8 chunks per selected period; earlier events and lower-ranked passages may be missed. Similarity is not causal evidence.",
         "Rules v1 supports only live landing-page releases at the comparison start with stable CTR and falling purchase conversion and ROAS; absence of a contributor does not exclude other causes.",
     ]
