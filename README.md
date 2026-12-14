@@ -263,3 +263,5 @@ chunk ID. Empty retrieval, incomplete or overlapping periods, an unavailable
 model, and rejected model output have explicit statuses and preserve the
 observations. An unavailable evidence index returns HTTP 503 with setup guidance.
 The dashboard loads its charts and KPI cards independently of the model.
+
+Deployment files and the Oracle Always Free procedure are in [deploy/README.md](deploy/README.md).

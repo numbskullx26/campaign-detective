@@ -1,0 +1,57 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    environment:
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+    volumes:
+      - ollama:/root/.ollama
+  model-init:
+    image: ollama/ollama:latest
+    restart: on-failure
+    depends_on:
+      - ollama
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    command: ["pull", "qwen2.5:0.5b"]
+    volumes:
+      - ollama:/root/.ollama
+  api:
+    build:
+      context: .
+      dockerfile: deploy/backend.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      model-init:
+        condition: service_completed_successfully
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: qwen2.5:0.5b
+      CAMPAIGN_CHROMA_PATH: /data
+    volumes:
+      - data:/data
+      - embeddings:/app/backend/.model-cache
+    command: ["sh", "-c", "python -m backend.cli.index_notes && exec uvicorn backend.main:app --host 0.0.0.0 --port 8000 --workers 1"]
+  web:
+    build:
+      context: .
+      dockerfile: deploy/web.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  data:
+  embeddings:
+  ollama:
+  caddy-data:
+  caddy-config:
