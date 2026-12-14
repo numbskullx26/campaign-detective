@@ -12,12 +12,14 @@ backend/
 ├── core/
 │   └── config.py           Paths, embedding identity, collection configuration
 ├── domain/
-│   └── models.py           Validated Pydantic request/response/domain models
+│   ├── models.py           Shared campaign, metric, and rule investigation models
+│   └── model_investigation.py   Local model request, response, and citation schemas
 ├── services/
 │   ├── metrics.py          Aggregate totals and KPI formulas
 │   ├── periods.py          Campaign/date row selection and coverage
 │   ├── notes.py            Markdown note browsing for metric event markers
 │   ├── investigations.py   Comparison, evidence retrieval, response assembly
+│   ├── ollama_investigation.py   Request-scoped evidence and validated Ollama hypotheses
 │   └── rules.py            Deterministic contributor rules and causal limits
 ├── retrieval/
 │   ├── documents.py        Markdown validation and stable section chunks

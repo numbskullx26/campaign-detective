@@ -3,17 +3,38 @@ import { getJSON } from "../lib/api";
 import type {
   Investigation,
   InvestigationSelection,
+  ModelInvestigation,
 } from "../types/investigation";
 
-type State = {
+type State<T> = {
   phase: "idle" | "loading" | "error" | "success";
-  result: Investigation | null;
+  result: T | null;
   error: string;
 };
 
 /** Parent remounts this hook's panel whenever the selection changes. */
 export function useInvestigation(selection: InvestigationSelection) {
-  const [state, setState] = useState<State>({
+  return useInvestigationRequest<Investigation>(
+    selection,
+    "/api/investigations",
+    15000,
+  );
+}
+
+export function useModelInvestigation(selection: InvestigationSelection) {
+  return useInvestigationRequest<ModelInvestigation>(
+    selection,
+    "/api/investigate",
+    120000,
+  );
+}
+
+function useInvestigationRequest<T>(
+  selection: InvestigationSelection,
+  path: string,
+  timeoutMs: number,
+) {
+  const [state, setState] = useState<State<T>>({
     phase: "idle",
     result: null,
     error: "",
@@ -21,7 +42,7 @@ export function useInvestigation(selection: InvestigationSelection) {
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
 
-  async function investigate() {
+  async function investigate(question?: string) {
     active.current?.abort();
     const controller = new AbortController();
     active.current = controller;
@@ -30,25 +51,22 @@ export function useInvestigation(selection: InvestigationSelection) {
     const timeout = window.setTimeout(() => {
       timedOut = true;
       controller.abort();
-    }, 15000);
+    }, timeoutMs);
     try {
       const period = (value: InvestigationSelection["baseline"]) => ({
         start_date: value.start,
         end_date: value.end,
       });
-      const result = await getJSON<Investigation>(
-        "/api/investigations",
-        controller.signal,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            campaign_id: selection.campaignId,
-            baseline: period(selection.baseline),
-            comparison: period(selection.comparison),
-          }),
-        },
-      );
+      const result = await getJSON<T>(path, controller.signal, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          campaign_id: selection.campaignId,
+          question: question?.trim() || undefined,
+          baseline: period(selection.baseline),
+          comparison: period(selection.comparison),
+        }),
+      });
       if (!controller.signal.aborted)
         setState({ phase: "success", result, error: "" });
     } catch (error) {

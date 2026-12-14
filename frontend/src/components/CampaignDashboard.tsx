@@ -147,10 +147,10 @@ export function CampaignDashboard() {
           />
           <div className="spotlight-card flex flex-wrap items-center justify-between gap-4 p-6">
             <div>
-              <h2 className="font-semibold">Ready to explore why?</h2>
+              <h2 className="font-semibold">Rule-based investigation</h2>
               <p className="mt-2 text-sm text-[var(--muted)]">
-                Carry these campaign and date selections into an evidence-backed
-                investigation.
+                Review the same periods against the demo rules, including
+                their reasoning, limitations, and alternative explanations.
               </p>
             </div>
             <Link to="/investigate" className="primary-button">

@@ -184,3 +184,11 @@ a {
     animation-duration: 0.01ms !important;
   }
 }
+
+.evidence-dialog[data-drawer="true"] {
+  margin: 0 0 0 auto;
+  width: min(32rem, 100vw);
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+}

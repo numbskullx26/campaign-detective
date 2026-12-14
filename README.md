@@ -118,13 +118,8 @@ filters, KPI cards and trends, and `/investigate` contains the investigation UI.
 The header and homepage cards link to each workspace. The comparison page's
 **Investigate this comparison** link carries the current campaign/date selection
 to the investigation page. Click **Investigate changes** there to run the API.
-For a compact explanation alongside the KPIs, click **Explain this comparison**
-in the panel immediately beneath the cards. Measured facts and plausible
-hypotheses are presented separately. Citation buttons open a modal showing the
-underlying note and source reference; close it with the close button or Escape.
-Limitations are expandable, and **Open full investigation** leads to detailed
-reasoning and alternatives on the separate investigation page. Changing filters
-clears the compact result and cancels its pending request.
+On the comparison dashboard, **Investigate** runs the local model workflow described below.
+Changing filters clears its results and cancels the pending browser request.
 **Edit comparison** returns to the filters. Citation links jump to evidence cards.
 Selections survive client-side navigation; a full reload restores the demo.
 Leaving the investigation page cancels pending requests and clears its results.
@@ -140,3 +135,48 @@ Frontend interaction checks:
 cd frontend
 npm test
 ```
+
+## Local model investigation
+
+Install Ollama on macOS and start its local server in a separate terminal. If the
+Ollama app already serves requests on port 11434, use that running instance.
+
+```bash
+brew install ollama
+ollama serve
+```
+
+In another terminal, from the repository root, pull the model once, index the
+notes, then start FastAPI with the desired model and URL.
+
+```bash
+ollama pull qwen2.5:0.5b
+source backend/.venv/bin/activate
+python -m backend.cli.index_notes
+OLLAMA_MODEL=qwen2.5:0.5b OLLAMA_BASE_URL=http://127.0.0.1:11434 uvicorn backend.main:app --reload --port 8000
+```
+
+On `/compare`, load the demo, optionally ask “Could the landing-page release explain
+the change in purchase conversion?”, and click **Investigate** beneath the KPI
+cards. Click a hypothesis citation to read the exact dated passage in the drawer.
+The separate `/investigate` page runs the deterministic rules.
+
+```bash
+curl -sS http://127.0.0.1:8000/api/investigate \
+  -H 'Content-Type: application/json' \
+  -d '{"campaign_id":"meadow-launch","baseline":{"start_date":"2026-11-01","end_date":"2026-11-15"},"comparison":{"start_date":"2026-11-16","end_date":"2026-11-30"},"question":"What could explain the purchase conversion decline?"}'
+```
+
+FastAPI computes both periods and KPI changes in Python, then retrieves up to five
+excerpts per period with campaign and inclusive date filters. The question guides
+retrieval. Ollama receives the computed values and quoted live-event passages and returns
+hypotheses with chunk IDs and suggested checks. The API validates the structured
+output and resolves citations against the retrieved live events. A valid citation
+identifies a source; the reader can assess the hypothesis against its text.
+
+The response includes `baseline`, `comparison`, `observed_changes`,
+`plausible_contributors`, `suggested_checks`, and an `evidence` map keyed by
+chunk ID. Empty retrieval, incomplete or overlapping periods, an unavailable
+model, and rejected model output have explicit statuses and preserve the
+observations. An unavailable evidence index returns HTTP 503 with setup guidance.
+The dashboard loads its charts and KPI cards independently of the model.

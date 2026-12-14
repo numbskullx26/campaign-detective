@@ -5,9 +5,11 @@ import type { CampaignNote } from "../types/metrics";
 export function EvidenceNoteDialog({
   note,
   onClose,
+  drawer = false,
 }: {
   note: CampaignNote;
   onClose: () => void;
+  drawer?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -22,6 +24,7 @@ export function EvidenceNoteDialog({
   return (
     <dialog
       ref={dialog}
+      data-drawer={drawer}
       aria-labelledby="evidence-note-title"
       aria-describedby="evidence-note-description"
       onCancel={(event) => {
@@ -34,7 +37,7 @@ export function EvidenceNoteDialog({
         <div>
           <p className="eyebrow">Campaign source note</p>
           <h2 id="evidence-note-title" className="mt-3 text-xl font-semibold">
-            {note.title}
+            {note.document_title ?? note.title}
           </h2>
         </div>
         <button
@@ -50,7 +53,10 @@ export function EvidenceNoteDialog({
         {note.event_date} · {note.category.replaceAll("_", " ")} ·{" "}
         {note.campaign_id}
       </p>
-      <p id="evidence-note-description" className="mt-5 text-sm leading-7">
+      <p
+        id="evidence-note-description"
+        className="mt-5 whitespace-pre-wrap text-sm leading-7"
+      >
         {note.description}
       </p>
       <dl className="mt-5 space-y-2 break-words border-t border-[var(--border)] pt-4 text-xs text-[var(--muted)]">

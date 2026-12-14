@@ -48,3 +48,18 @@ export type Investigation = {
   evidence_query?: string;
   retrieved_chunk_ids?: string[];
 };
+
+export type ModelInvestigation = {
+  status:
+    | "complete"
+    | "no_evidence"
+    | "model_unavailable"
+    | "invalid_model_response"
+    | "insufficient_data";
+  baseline: PeriodSummary;
+  comparison: PeriodSummary;
+  observed_changes: Record<keyof KPIs, MetricChange>;
+  plausible_contributors: { hypothesis: string; evidence_ids: string[] }[];
+  suggested_checks: string[];
+  evidence: Record<string, CampaignNote>;
+};

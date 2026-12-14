@@ -10,7 +10,6 @@ import {
 } from "@testing-library/react";
 import { InvestigationPanel } from "./InvestigationPanel";
 import { ComparisonInvestigation } from "./ComparisonInvestigation";
-import { MemoryRouter } from "react-router-dom";
 import type { Investigation } from "../types/investigation";
 
 const selection = {
@@ -135,89 +134,78 @@ Object.defineProperty(HTMLDialogElement.prototype, "close", {
   },
 });
 
-describe("compact comparison explanation", () => {
-  it("separates observations from hypotheses and opens the cited source note", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response(fixture)));
-    render(
-      <MemoryRouter>
-        <ComparisonInvestigation {...selection} />
-      </MemoryRouter>,
-    );
-    fireEvent.click(
-      screen.getByRole("button", { name: "Explain this comparison" }),
-    );
-    const facts = await screen.findByRole("region", { name: "Observed facts" });
-    const hypotheses = screen.getByRole("region", {
-      name: "Plausible hypotheses",
+describe("dashboard model investigation", () => {
+  const note = fixture.notes[0];
+  const id = note.chunk_id!;
+  const answer = {
+    status: "complete",
+    baseline: fixture.baseline,
+    comparison: fixture.comparison,
+    observed_changes: fixture.changes.kpis,
+    plausible_contributors: [
+      { hypothesis: "The new form may affect completion.", evidence_ids: [id] },
+    ],
+    evidence: { [id]: note },
+    suggested_checks: ["Inspect form abandonment."],
+  };
+
+  it("sends the question and opens the exact cited passage", async () => {
+    const fetch = vi.fn().mockResolvedValue(response(answer));
+    vi.stubGlobal("fetch", fetch);
+    render(<ComparisonInvestigation {...selection} />);
+    fireEvent.change(screen.getByLabelText(/Investigation question/), {
+      target: { value: "Why did conversion fall?" },
     });
-    expect(facts.textContent).toContain("50.0% decline relative to baseline");
-    expect(facts.textContent).not.toContain(fixture.contributors[0].title);
-    expect(hypotheses.textContent).toContain(fixture.contributors[0].title);
-    expect(hypotheses.textContent).toContain(
-      fixture.contributors[0].causal_limit,
+    fireEvent.click(screen.getByRole("button", { name: "Investigate" }));
+    const facts = await screen.findByRole("region", {
+      name: "Observed changes",
+    });
+    expect(facts.textContent).toContain("10.00% → 5.00%");
+    expect(facts.textContent).not.toContain(
+      answer.plausible_contributors[0].hypothesis,
+    );
+    expect(
+      screen.getByRole("region", { name: "Plausible hypotheses" }).textContent,
+    ).toContain(answer.plausible_contributors[0].hypothesis);
+    expect(fetch.mock.calls[0][0]).toBe("/api/investigate");
+    expect(JSON.parse(fetch.mock.calls[0][1].body).question).toBe(
+      "Why did conversion fall?",
     );
     const citation = screen.getByRole("button", {
-      name: "Open note: release-1",
+      name: "Landing-page v2 · Release details",
     });
     citation.focus();
     fireEvent.click(citation);
-    const dialog = screen.getByRole("dialog", { name: "Landing-page v2" });
-    expect(dialog.textContent).toContain("A new purchase form was released.");
-    expect(dialog.textContent).toContain("fictional:release/1");
-    expect(dialog.textContent).toContain("release-1--release-details");
+    const drawer = screen.getByRole("dialog", { name: note.title });
+    for (const part of [note.description, note.event_date, id])
+      expect(drawer.textContent).toContain(part);
     fireEvent.click(screen.getByRole("button", { name: "Close source note" }));
-    expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(citation);
-    fireEvent.click(citation);
-    fireEvent(
-      screen.getByRole("dialog"),
-      new Event("cancel", { bubbles: true, cancelable: true }),
-    );
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByText(fixture.limitations[0])).toBeTruthy();
   });
 
-  it("renders null facts and no supported hypothesis without inventing citations", async () => {
+  it.each([
+    ["model_unavailable", "Ollama is unavailable"],
+    ["no_evidence", "No indexed excerpts match"],
+    ["invalid_model_response", "invalid explanation or citation"],
+  ])("keeps the observations visible for %s", async (status, message) => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(
         response({
-          ...fixture,
-          contributors: [],
-          notes: [],
-          baseline: {
-            ...fixture.baseline,
-            kpis: { ...fixture.baseline.kpis, ctr: null },
-          },
-          changes: {
-            ...fixture.changes,
-            kpis: {
-              ...fixture.changes.kpis,
-              ctr: {
-                absolute: null,
-                relative_percent: null,
-                percentage_points: null,
-              },
-            },
-          },
+          ...answer,
+          status,
+          plausible_contributors: [],
+          suggested_checks: [],
         }),
       ),
     );
-    render(
-      <MemoryRouter>
-        <ComparisonInvestigation {...selection} />
-      </MemoryRouter>,
-    );
-    fireEvent.click(
-      screen.getByRole("button", { name: "Explain this comparison" }),
-    );
+    render(<ComparisonInvestigation {...selection} />);
+    fireEvent.click(screen.getByRole("button", { name: "Investigate" }));
     expect(
-      await screen.findByText(
-        "No hypothesis is supported by the current rules and selected evidence.",
-      ),
+      await screen.findByRole("region", { name: "Observed changes" }),
     ).toBeTruthy();
-    expect(screen.getByText("Relative change unavailable")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /Open note:/ })).toBeNull();
+    expect(screen.getByRole("status").textContent).toContain(message);
+    expect(screen.getByText("No supported hypothesis to show.")).toBeTruthy();
   });
 });
 
