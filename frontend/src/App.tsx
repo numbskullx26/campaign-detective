@@ -66,7 +66,7 @@ export default function App() {
                   </Routes>
                 </Suspense>
                 <footer className="mt-12 flex flex-wrap justify-between gap-3 border-t border-[var(--border)] pt-6 text-xs text-[var(--muted)]">
-                  <span>Campaign Detective © {new Date().getFullYear()}</span>
+                  <span>Campaign Context © {new Date().getFullYear()}</span>
                   <span>A little less guesswork. A lot more context.</span>
                 </footer>
               </main>

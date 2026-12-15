@@ -1,267 +1,142 @@
-# Campaign Detective
+# Campaign Context
 
-Backend organization, dependency boundaries, and current maintenance commands
-are described in [backend/README.md](backend/README.md).
+Campaign Context is a local web app for investigating changes in advertising performance. Compare two date ranges, see which campaign KPIs moved, and open the dated notes behind each suggested explanation. Start with the fictional Meadow and Atlas campaigns or import your own daily metrics and campaign notes.
 
-Campaign Detective compares campaign performance across two periods and explains plausible contributors using cited campaign notes. Use the seeded Meadow and Atlas campaigns or import daily metrics and dated notes in **Data library**.
+## What the website does
 
-## Prerequisites (macOS)
+| Page | What you can do |
+| --- | --- |
+| **Home** (`/`) | See the workflow and navigate to a comparison or the data library. |
+| **Compare** (`/compare`) | Select a campaign and two inclusive date ranges. Review period totals, daily trends, click-through rate (CTR), purchase conversion rate, cost per purchase (CPA), and return on ad spend (ROAS). Click **Investigate** beneath the KPI cards to ask the local model an optional question and open citations to exact note excerpts. |
+| **Investigate** (`/investigate`) | Click **Investigate changes** to run the rule-based analysis for the selection carried over from Compare. Review the evidence, reasoning, and limitations. This workflow uses the notes index and runs independently of Ollama. |
+| **Data library** (`/data`) | Download templates, import a metrics CSV with optional Markdown or text notes, and open saved campaigns in Compare. Validation errors identify the affected rows or files. |
 
-Install the command-line tools, Homebrew, Node.js, and Python if they are not already available:
+The backend calculates each KPI from period totals. For example, purchase conversion is total purchases divided by total clicks, and ROAS is total attributed revenue divided by total spend. A zero denominator displays as **Unavailable**.
 
-```bash
-xcode-select --install
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-brew install node python@3.13
-```
+For a model investigation, FastAPI uses MiniLM and Chroma to retrieve notes scoped to the campaign and selected dates. It sends the measured changes and eligible note excerpts to local Ollama, then checks returned citation IDs against the retrieved evidence. The UI shows measured changes separately from hypotheses. A cited event may explain a change, and testing its causal effect requires more evidence. The charts and KPI cards remain usable when Ollama is unavailable.
 
-Use Node.js 22.12 or newer and Python 3.11 or newer (tested with Python 3.13).
+## Run locally
 
-## One-time setup
+Choose **Docker Compose** to run the full stack with one command, or use the **manual setup** to work directly on the React or Python code. Initial setup needs internet access to download dependencies and model weights. The app generates explanations locally without an API key.
 
-From the repository root:
+### 1. Clone the repository
 
-```bash
-cd /Users/indrajeet/Projects/campaign-detective
-
-python3.13 -m venv backend/.venv
-source backend/.venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r backend/requirements.txt
-python -m backend.cli.index_notes
-deactivate
-
-cd frontend
-npm ci
-cd ..
-```
-
-## Start the backend
-
-In terminal 1:
+Install Git if needed, then run these commands in a terminal from the folder where you keep your projects.
 
 ```bash
-cd /Users/indrajeet/Projects/campaign-detective
-source backend/.venv/bin/activate
-uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+git clone https://github.com/numbskullx26/campaign-detective.git
+cd campaign-detective
 ```
 
-The API is available at `http://127.0.0.1:8000`. Its health endpoint is `http://127.0.0.1:8000/api/health`.
+### 2A. Start with Docker Compose
 
-## Start the frontend
+1. Install and start Docker Desktop, or install Docker Engine with the Compose plugin on Linux. [Docker installation instructions](https://docs.docker.com/get-docker/)
+2. From the repository root, build and start the services.
 
-In terminal 2:
+   ```bash
+   docker compose up -d --build
+   docker compose logs -f model-init api
+   ```
 
-```bash
-cd /Users/indrajeet/Projects/campaign-detective/frontend
-npm run dev
-```
+   On the first run, Compose builds the frontend and API images, pulls the Ollama image, downloads `qwen2.5:0.5b`, and indexes the demo notes with `all-MiniLM-L6-v2`. The `model-init` container exits after pulling the model. Wait for the API to report **Application startup complete**. Press Ctrl+C to leave the log view while the services continue running.
 
-Open `http://localhost:5173`. Keep the backend running so the page can show its live status. During development, Vite proxies `/api` requests to `http://127.0.0.1:8000`.
+3. Open [http://localhost](http://localhost). Check [API health](http://localhost/api/health) for `{"status":"ok"}`.
 
-## Verification commands
+Run `docker compose ps -a` to check service status. Use `docker compose down` to stop the stack and keep the Docker volumes that store uploads, the evidence index, and model files. The Docker setup publishes ports 80 and 443. If either is already in use, use the manual setup below or free the port before starting Compose.
 
-```bash
-cd /Users/indrajeet/Projects/campaign-detective/frontend
-npm run build
+### 2B. Start without Docker
 
-cd /Users/indrajeet/Projects/campaign-detective
-source backend/.venv/bin/activate
-uvicorn backend.main:app --host 127.0.0.1 --port 8000
-```
+Use Node.js **22.12 or newer**, Python **3.13** (the version used in the backend container), and a local Ollama installation. On macOS, Linux, or WSL, use the commands below. [Ollama installation and setup](https://docs.ollama.com/quickstart)
 
-Then, in another terminal:
+1. **Start Ollama.** Open the Ollama desktop app or start the server in its own terminal with `ollama serve`. With the server running, pull the model in another terminal.
 
-```bash
-curl --fail http://127.0.0.1:8000/api/health
-```
+   ```bash
+   ollama pull qwen2.5:0.5b
+   ```
 
-The expected response is `{"status":"ok"}`.
+2. **Set up and start FastAPI.** In a terminal at the repository root, create the virtual environment, install dependencies, and build the demo evidence index before starting the API.
 
-## Import metrics and notes
+   ```bash
+   python3.13 -m venv backend/.venv
+   source backend/.venv/bin/activate
+   python -m pip install -r backend/requirements.txt
+   python -m backend.cli.index_notes
+   python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+   ```
 
-Open **Data library** in the main navigation. Download the CSV and either or both note
-templates, enter a dataset name, select the files together, and click **Import dataset**.
-Each campaign in the saved dataset has a **Compare** link. Its date range is split
-into two adjacent periods when possible. Adjust the dates or use **Investigate**
-beneath the KPI cards. A one-day campaign can be browsed, but a before/after
-investigation requires two non-overlapping periods with complete daily data.
+   Keep this terminal running. The API defaults to Ollama at `http://127.0.0.1:11434`. Set `OLLAMA_BASE_URL` or `OLLAMA_MODEL` before starting FastAPI to use another local endpoint or model.
 
-The CSV is UTF-8, up to 5 MiB. Supply the seven columns below, one row per
-campaign per calendar day. Counts are non-negative integers. Spend and revenue
-are finite non-negative USD amounts. Campaign IDs can be reused across datasets.
+3. **Start Vite.** In a second terminal at the repository root, install the frontend dependencies and start the development server.
+
+   ```bash
+   cd frontend
+   npm ci
+   npm run dev
+   ```
+
+4. **Open the app** at [http://localhost:5173](http://localhost:5173). Vite forwards `/api` requests to FastAPI on port 8000. Check [API health](http://127.0.0.1:8000/api/health) or open the [FastAPI endpoint reference](http://127.0.0.1:8000/docs).
+
+For subsequent runs, start Ollama, activate the virtual environment and run Uvicorn, then run `npm run dev` from `frontend`. Rerun the index command if you edit the seeded notes or change the storage path. Stop the development servers with Ctrl+C.
+
+## Try the seeded demo
+
+1. Open **Compare** and click **Load demo**. This selects the Meadow campaign and compares November 1–15 with November 16–30, 2026.
+2. Review the KPI cards and trend chart. Each period has 300,000 impressions, 6,000 clicks, and $3,000 spend.
+
+   | Metric | Baseline | Comparison |
+   | --- | ---: | ---: |
+   | Purchases | 600 | 300 |
+   | Attributed revenue | $30,000 | $15,000 |
+   | CTR | 2% | 2% |
+   | Purchase conversion | 10% | 5% |
+   | CPA | $5 | $10 |
+   | ROAS | 10× | 5× |
+
+3. Under **What might explain the change?**, enter “Could the landing-page release explain the change in purchase conversion?” and click **Investigate**.
+4. Open the landing-page release citation to read the November 16 note. The seeded evidence describes a checkout change on the first day of the comparison. The measured numbers are fixed and the model's wording can vary. [Demo data and expected totals](DEMO.md)
+
+## Import your own campaign
+
+1. Open **Data library** and enter a dataset name.
+2. Select a campaign CSV and any related Markdown or text notes. To try a complete import, use the [Harbor sample files](sample-campaign-notes/). The app also offers downloadable [CSV](frontend/public/templates/campaign.csv), [Markdown](frontend/public/templates/release.md), and [text](frontend/public/templates/budget.txt) templates.
+3. Click **Import dataset**, then click **Compare** beside the imported campaign. For Harbor, use October 1–7, 2026 as the baseline and October 8–14 as the comparison. Ask about the checkout release to try an investigation using your imported evidence.
+
+The UTF-8 CSV must contain one row per campaign per calendar day. Use non-negative integers for counts and non-negative USD amounts for spend and revenue. The CSV limit is 5 MiB.
 
 ```csv
 date,campaign_id,impressions,clicks,spend,purchases,attributed_revenue
-2026-12-01,coastal-launch,10000,200,100,20,1000
-2026-12-02,coastal-launch,10000,200,100,20,1000
-2026-12-03,coastal-launch,10000,200,100,10,500
-2026-12-04,coastal-launch,10000,200,100,10,500
+2026-10-01,harbor-autumn,10000,200,100,20,1000
 ```
 
-Each UTF-8 Markdown or text note starts with YAML metadata and ends with the
-actual evidence. Supply an explicit `campaign_id`, `event_date`, and `title`.
-The campaign must appear in this CSV and the date must fall within that campaign’s
-inclusive date range. Up to 40 notes of 256 KiB each can accompany an import.
+Each optional UTF-8 note starts with YAML metadata. Supply a `campaign_id` that appears in the CSV, an `event_date` within that campaign's date range, and a `title`. Set `live_change: true` for an event you want eligible as evidence for a hypothesis. An import accepts up to 40 notes at 256 KiB each.
 
-```text
+```markdown
 ---
-campaign_id: coastal-launch
-event_date: "2026-12-03"
-title: Coastal checkout release
+campaign_id: harbor-autumn
+event_date: "2026-10-08"
+title: Harbor checkout update
 category: landing_page_release
 live_change: true
-source_reference: deployment/COAST-17
+source_reference: harbor-deploy-108
 ---
 
-The landing-page release added a required address field to the purchase form.
+The landing-page release introduced a checkout form with a required phone number field.
 ```
 
-Both formats support plain paragraphs. Markdown level-two headings label passages.
-Optional fields include `note_id`, `source_reference` (defaults to filename),
-`category` (defaults to `general`), and `live_change` (defaults to false).
-Mark actual changes as live to make them eligible for hypotheses. The UI identifies
-invalid CSV rows and named note files. An invalid batch leaves the library intact.
-The working [CSV](frontend/public/templates/campaign.csv), [Markdown](frontend/public/templates/release.md),
-and [text](frontend/public/templates/budget.txt) examples are also available in the repository.
+Use campaign data covering both periods in full for a before-and-after investigation. Each import has its own dataset identity and Chroma collection. The data library is shared by anyone who can reach the running instance, so use public or fictional data if you share access.
 
-FastAPI accepts multipart `POST /api/datasets` with `name`, `metrics` (one CSV)
-and optional repeated `notes` files. `GET /api/datasets` lists datasets and their
-campaigns. Use the returned campaign `id` in the metrics and investigation APIs.
-Each import gets a unique dataset identity and a separate Chroma collection.
-SQLite stores its catalog, metrics and note passages under `backend/.chroma/uploads.sqlite3`.
-Keep the entire storage directory between restarts. To use another directory,
-set `CAMPAIGN_CHROMA_PATH` to the same absolute path for indexing and startup.
-Rerunning the demo indexer only synchronizes the demo collection.
+## Project layout and data storage
 
-## Expected Meadow demo
+| Path | Contents |
+| --- | --- |
+| [frontend/](frontend/) | React, TypeScript, Vite, Tailwind CSS, and Recharts |
+| [backend/](backend/) | FastAPI routes, KPI calculations, CSV validation, retrieval, and Ollama integration |
+| [backend/data/notes/](backend/data/notes/) | Seeded Markdown evidence |
+| [sample-campaign-notes/](sample-campaign-notes/) | Example CSV and notes for testing imports |
+| [compose.yaml](compose.yaml) | Local services and persistent volumes |
 
-On **Compare**, choose **Load demo**. Baseline is November 1–15, 2026 and
-comparison is November 16–30, 2026. Each period has 300,000 impressions,
-6,000 clicks, and $3,000 spend.
+Manual runs store uploads and Chroma under `backend/.chroma/` and the MiniLM model cache under `backend/.model-cache/`. Set `CAMPAIGN_CHROMA_PATH` to use a different data directory, using the same setting for indexing and API startup. Compose keeps its data in Docker volumes separate from the manual setup.
 
-| Metric | Baseline | Comparison |
-| --- | ---: | ---: |
-| Purchases | 600 | 300 |
-| Attributed revenue | $30,000 | $15,000 |
-| CTR | 2% | 2% |
-| Purchase conversion | 10% | 5% |
-| CPA | $5 | $10 |
-| ROAS | 10× | 5× |
+If the app reports an unavailable evidence index, check the indexing output and rerun `python -m backend.cli.index_notes` for a manual setup. For Compose, inspect `docker compose logs model-init api`. If the model is unavailable in a manual setup, confirm Ollama is running and `ollama list` includes `qwen2.5:0.5b`.
 
-Ask “Could the landing-page release explain the change in purchase conversion?”
-and click **Investigate**. The expected citation is
-`meadow-release-2026-11-16--release-details`. Open it to read the November 16
-release note. Timing makes the release a plausible contributor. The note and the
-campaign totals alone cannot establish causality. Ollama’s wording can vary.
-
-For the uploaded CSV example, compare December 1–2 with December 3–4. Purchases
-fall from 40 to 20 at the same spend, and the checkout release is dated December 3.
-An explicit question needs a retrieved live-event passage with cosine similarity
-of at least 0.40. This is a relevance heuristic. An unrelated question can return
-`insufficient_evidence` with the measured changes still available.
-
-## Frontend structure and styling
-
-`src/App.tsx` composes the page, theme provider, and shared motion settings.
-Page sections live in `src/components/`: `Header`, `CampaignDashboard`,
-`ComparisonFilters`, `KPIComparison`, `TrendChart`, and `HealthStatus`.
-`ComparisonContext` shares campaign and period selections across pages. The dashboard cancels stale requests
-when filters change. Shared API/types live in `src/lib/` and `src/types/`.
-Reusable `SpotlightCard` and `ThemeToggle`
-components live in `src/components/ui/`. API request logic lives in
-`src/hooks/useHealth.ts`, and theme state lives in `src/context/ThemeContext.tsx`.
-
-Tailwind CSS is integrated through its Vite plugin. Theme colors are shared CSS
-variables in `src/styles.css`. The header toggle switches light/dark themes and
-saves the choice locally; the initial theme follows the operating system when
-there is no saved choice. Framer Motion supplies entrance, chart, and hover
-animations and respects the device's reduced-motion preference. Spotlight cards
-use a local Aceternity-inspired implementation; no Aceternity package is required.
-
-The comparison page loads real seeded data from the local API and uses Recharts
-for daily trends. Select a campaign and two inclusive date ranges, or click
-**Load demo** to restore the known landing-page scenario. See [DEMO.md](DEMO.md)
-for exact expected totals, API examples, and the regression test command.
-
-Campaign notes are modeled in `backend/domain/models.py`, authored in
-`backend/data/notes/*.md`, and indexed using MiniLM and persistent Chroma.
-Run `python -m backend.cli.index_notes` from the project root before investigating.
-See [RETRIEVAL.md](RETRIEVAL.md) for setup, the evidence-search endpoint,
-synchronization behavior, and real-model verification. See [NOTES.md](NOTES.md) for the schema, realistic event
-fixtures, source-reference behavior, and the complete backend test command.
-
-The backend also offers `POST /api/investigations` for deterministic comparisons
-and cited contributor hypotheses. See [INVESTIGATIONS.md](INVESTIGATIONS.md)
-for a runnable curl example and the rule policy. Explore API schemas at
-`http://127.0.0.1:8000/docs` while the backend runs.
-
-The app has four routes: `/` is the introductory homepage, `/compare` contains
-filters, KPI cards and trends, `/investigate` runs the rule-based investigation, and `/data` contains the data library.
-The header and homepage cards link to each workspace. The comparison page's
-**Investigate this comparison** link carries the current campaign/date selection
-to the investigation page. Click **Investigate changes** there to run the API.
-On the comparison dashboard, **Investigate** runs the local model workflow described below.
-Changing filters clears its results and cancels the pending browser request.
-**Edit comparison** returns to the filters. Citation links jump to evidence cards.
-Selections survive client-side navigation; a full reload restores the demo.
-Leaving the investigation page cancels pending requests and clears its results.
-Heavy workspaces load on demand; homepage navigation and theme controls work on mobile.
-
-Vite serves these routes during development. Production hosting must rewrite
-non-API app routes to `index.html` so direct links and refreshes work. `/api`
-requests must still be routed to the backend.
-
-Frontend interaction checks:
-
-```bash
-cd frontend
-npm test
-```
-
-## Local model investigation
-
-Install Ollama on macOS and start its local server in a separate terminal. If the
-Ollama app already serves requests on port 11434, use that running instance.
-
-```bash
-brew install ollama
-ollama serve
-```
-
-In another terminal, from the repository root, pull the model once, index the
-notes, then start FastAPI with the desired model and URL.
-
-```bash
-ollama pull qwen2.5:0.5b
-source backend/.venv/bin/activate
-python -m backend.cli.index_notes
-OLLAMA_MODEL=qwen2.5:0.5b OLLAMA_BASE_URL=http://127.0.0.1:11434 uvicorn backend.main:app --reload --port 8000
-```
-
-On `/compare`, load the demo, optionally ask “Could the landing-page release explain
-the change in purchase conversion?”, and click **Investigate** beneath the KPI
-cards. Click a hypothesis citation to read the exact dated passage in the drawer.
-The separate `/investigate` page runs the deterministic rules.
-
-```bash
-curl -sS http://127.0.0.1:8000/api/investigate \
-  -H 'Content-Type: application/json' \
-  -d '{"campaign_id":"meadow-launch","baseline":{"start_date":"2026-11-01","end_date":"2026-11-15"},"comparison":{"start_date":"2026-11-16","end_date":"2026-11-30"},"question":"What could explain the purchase conversion decline?"}'
-```
-
-FastAPI computes both periods and KPI changes in Python, then retrieves up to five
-excerpts per period with campaign and inclusive date filters. The question guides
-retrieval. Ollama receives the computed values and quoted live-event passages and returns
-hypotheses with chunk IDs and suggested checks. The API validates the structured
-output and resolves citations against the retrieved live events. A valid citation
-identifies a source; the reader can assess the hypothesis against its text.
-
-The response includes `baseline`, `comparison`, `observed_changes`,
-`plausible_contributors`, `suggested_checks`, and an `evidence` map keyed by
-chunk ID. Empty retrieval, incomplete or overlapping periods, an unavailable
-model, and rejected model output have explicit statuses and preserve the
-observations. An unavailable evidence index returns HTTP 503 with setup guidance.
-The dashboard loads its charts and KPI cards independently of the model.
-
-Deployment files and the Oracle Always Free procedure are in [deploy/README.md](deploy/README.md).
+For implementation details, see the [backend guide](backend/README.md), [retrieval guide](RETRIEVAL.md), [note format](NOTES.md), and [investigation API](INVESTIGATIONS.md). The [optional deployment guide](deploy/README.md) covers hosting the Docker stack.

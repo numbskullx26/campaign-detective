@@ -6,7 +6,7 @@ export function RouteFocus() {
   useEffect(() => {
     window.scrollTo(0, 0);
     document.getElementById("main")?.focus({ preventScroll: true });
-    document.title = `${pathname === "/compare" ? "Compare" : pathname === "/investigate" ? "Investigate" : "Home"} · Campaign Detective`;
+    document.title = `${pathname === "/compare" ? "Compare" : pathname === "/investigate" ? "Investigate" : "Home"} · Campaign Context`;
   }, [pathname]);
   return null;
 }

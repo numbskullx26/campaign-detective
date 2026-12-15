@@ -7,13 +7,13 @@ export function Header() {
       <Link
         to="/"
         className="flex items-center gap-3 font-semibold tracking-tight"
-        aria-label="Campaign Detective home"
+        aria-label="Campaign Context home"
       >
         <span className="brand-icon">
           <ScanSearch size={22} />
         </span>
         <span>
-          Campaign<span className="text-[var(--muted)]"> Detective</span>
+          Campaign<span className="text-[var(--muted)]"> Context</span>
         </span>
       </Link>
       <nav
